@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -148,9 +148,28 @@
       font-size: 12px;
     }
 
-    .auth-card {
-      max-width: 470px;
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #343957;
+      border: 2px solid #947fff;
+      flex-shrink: 0;
     }
+
+    .profile-avatar {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #343957;
+      border: 3px solid #947fff;
+      display: block;
+      margin: 10px 0 18px;
+    }
+
+    .auth-card { max-width: 470px; }
 
     .auth-card input {
       display: block;
@@ -165,13 +184,9 @@
       outline: none;
     }
 
-    .auth-card input:focus {
-      border-color: #947fff;
-    }
+    .auth-card input:focus { border-color: #947fff; }
 
-    .auth-card input::placeholder {
-      color: #8990ac;
-    }
+    .auth-card input::placeholder { color: #8990ac; }
 
     .auth-switch {
       color: #b6a5ff;
@@ -193,6 +208,12 @@
 
     .status.error { color: #ff8296; }
     .status.success { color: #75e6a3; }
+
+    .avatar-help {
+      color: #aeb3cc;
+      font-size: 13px;
+      line-height: 1.5;
+    }
 
     footer {
       text-align: center;
@@ -231,6 +252,7 @@
   </div>
 
   <div id="userAccount" class="account" hidden>
+    <img id="headerAvatar" class="avatar" alt="Аватар игрока" hidden>
     <div class="account-info">
       <span class="account-name" id="playerName">Игрок</span>
       <span class="account-email" id="playerEmail"></span>
@@ -350,9 +372,41 @@
     </div>
 
     <div class="card" id="loggedInPanel" hidden>
-      <div class="emoji">👑</div>
       <h3 id="accountTitle">Добро пожаловать!</h3>
+
+      <img
+        id="profileAvatar"
+        class="profile-avatar"
+        alt="Твоя аватарка"
+        hidden
+      >
+
+      <div id="avatarPlaceholder" class="emoji">👑</div>
+
       <p id="accountDescription">Ты вошёл в NOVAPLAY.</p>
+
+      <h3>Твоя аватарка</h3>
+
+      <p class="avatar-help">
+        Выбери изображение с компьютера или телефона.
+        Поддерживаются изображения JPG, PNG и WebP размером до 5 МБ.
+      </p>
+
+      <input
+        id="avatarInput"
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        hidden
+      >
+
+      <button id="chooseAvatarButton" type="button"
+        onclick="document.getElementById('avatarInput').click()">
+        🖼️ Выбрать аватарку
+      </button>
+
+      <p class="status" id="avatarStatus">
+        Аватарка пока не загружена.
+      </p>
     </div>
   </section>
 
@@ -386,6 +440,12 @@
   function setStatus(message, type = "") {
     authStatus.textContent = message;
     authStatus.className = "status " + type;
+  }
+
+  function setAvatarStatus(message, type = "") {
+    const element = document.getElementById("avatarStatus");
+    element.textContent = message;
+    element.className = "status " + type;
   }
 
   function setLoading(loading) {
@@ -427,7 +487,6 @@
         : "Войди в свой аккаунт NOVAPLAY.";
 
     document.getElementById("usernameField").hidden = !registering;
-
     document.getElementById("username").required = registering;
 
     document.getElementById("password").autocomplete =
@@ -514,14 +573,7 @@
         if (error) throw error;
 
         if (data.session && data.user) {
-          try {
-            await savePlayerProfile(data.user, username);
-          } catch (profileError) {
-            console.error(profileError);
-            setStatus(profileError.message, "error");
-            return;
-          }
-
+          await savePlayerProfile(data.user, username);
           setStatus("Аккаунт успешно создан!", "success");
           authForm.reset();
         } else {
@@ -543,14 +595,7 @@
         if (error) throw error;
 
         if (data.user) {
-          try {
-            await savePlayerProfile(data.user);
-          } catch (profileError) {
-            console.error(profileError);
-            setStatus(profileError.message, "error");
-            return;
-          }
-
+          await savePlayerProfile(data.user);
           setStatus("Добро пожаловать обратно!", "success");
         }
       }
@@ -561,6 +606,106 @@
     } finally {
       setLoading(false);
     }
+  }
+
+  async function uploadAvatar(event) {
+    const file = event.target.files?.[0];
+
+    if (!file) return;
+
+    if (!currentUser) {
+      setAvatarStatus("Сначала войди в аккаунт.", "error");
+      return;
+    }
+
+    const allowedTypes = [
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+      "image/gif"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+      setAvatarStatus(
+        "Выбери изображение JPG, PNG, WebP или GIF.",
+        "error"
+      );
+      event.target.value = "";
+      return;
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+      setAvatarStatus("Файл слишком большой. Максимум 5 МБ.", "error");
+      event.target.value = "";
+      return;
+    }
+
+    const button = document.getElementById("chooseAvatarButton");
+    button.disabled = true;
+    setAvatarStatus("Загружаем аватарку...");
+
+    try {
+      const extension = file.type === "image/jpeg"
+        ? "jpg"
+        : file.type.split("/")[1];
+
+      const filePath =
+        currentUser.id + "/" + Date.now() + "." + extension;
+
+      const { error: uploadError } = await supabaseClient.storage
+        .from("avatars")
+        .upload(filePath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type
+        });
+
+      if (uploadError) throw uploadError;
+
+      const { data: publicData } = supabaseClient.storage
+        .from("avatars")
+        .getPublicUrl(filePath);
+
+      const avatarUrl = publicData.publicUrl;
+
+      const { error: profileError } = await supabaseClient
+        .from("players")
+        .update({ avatar_url: avatarUrl })
+        .eq("id", currentUser.id);
+
+      if (profileError) throw profileError;
+
+      displayAvatar(avatarUrl);
+
+      setAvatarStatus("Аватарка успешно загружена! 🎉", "success");
+
+    } catch (error) {
+      console.error("Avatar upload error:", error);
+      setAvatarStatus("Ошибка загрузки: " + error.message, "error");
+    } finally {
+      button.disabled = false;
+      event.target.value = "";
+    }
+  }
+
+  function displayAvatar(url) {
+    const profileImage = document.getElementById("profileAvatar");
+    const headerImage = document.getElementById("headerAvatar");
+    const placeholder = document.getElementById("avatarPlaceholder");
+
+    if (!url) {
+      profileImage.hidden = true;
+      headerImage.hidden = true;
+      placeholder.hidden = false;
+      return;
+    }
+
+    profileImage.src = url;
+    headerImage.src = url;
+
+    profileImage.hidden = false;
+    headerImage.hidden = false;
+    placeholder.hidden = true;
   }
 
   async function logout() {
@@ -580,6 +725,7 @@
       authPanel.hidden = false;
       loggedInPanel.hidden = true;
 
+      displayAvatar(null);
       setStatus("Ты не авторизован.");
       return;
     }
@@ -590,15 +736,20 @@
       user.email?.split("@")[0] ||
       "Игрок";
 
+    let avatarUrl = null;
+
     try {
       const { data, error } = await supabaseClient
         .from("players")
-        .select("username, display_name")
+        .select("username, display_name, avatar_url")
         .eq("id", user.id)
         .maybeSingle();
 
       if (!error && data) {
         name = data.display_name || data.username || name;
+        avatarUrl = data.avatar_url || null;
+      } else if (error) {
+        console.warn("Profile load error:", error);
       }
     } catch (error) {
       console.warn("Не удалось загрузить профиль:", error);
@@ -618,6 +769,12 @@
 
     document.getElementById("accountDescription").textContent =
       "Твой аккаунт NOVAPLAY активен. Добро пожаловать в игровую вселенную!";
+
+    displayAvatar(avatarUrl);
+
+    setAvatarStatus(
+      avatarUrl ? "Твоя аватарка загружена." : "Аватарка пока не загружена."
+    );
 
     setStatus("Ты успешно вошёл в NOVAPLAY!", "success");
   }
@@ -652,6 +809,9 @@
 
   authForm.addEventListener("submit", handleAuth);
 
+  document.getElementById("avatarInput")
+    .addEventListener("change", uploadAvatar);
+
   if (window.supabase) {
     initializeAuth();
   } else {
@@ -664,3 +824,4 @@
 
 </body>
 </html>
+```
