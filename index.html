@@ -89,17 +89,16 @@
 
     button.secondary { background: #303653; }
 
-    button.google {
-      background: white;
-      color: #252525;
-    }
-
-    button.google:hover { background: #e8e8e8; }
-
     button.logout {
       background: #9c3654;
       padding: 10px 15px;
       font-size: 14px;
+    }
+
+    button:disabled {
+      opacity: .6;
+      cursor: wait;
+      transform: none;
     }
 
     section { padding: 55px 8%; }
@@ -149,11 +148,51 @@
       font-size: 12px;
     }
 
+    .auth-card {
+      max-width: 470px;
+    }
+
+    .auth-card input {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin: 10px 0;
+      border: 1px solid #454d73;
+      border-radius: 10px;
+      background: #11172c;
+      color: white;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .auth-card input:focus {
+      border-color: #947fff;
+    }
+
+    .auth-card input::placeholder {
+      color: #8990ac;
+    }
+
+    .auth-switch {
+      color: #b6a5ff;
+      cursor: pointer;
+      text-decoration: underline;
+      background: none;
+      border: 0;
+      padding: 8px 0;
+      margin: 10px 0 0;
+      font-size: 14px;
+    }
+
     .status {
       color: #b9b2d8;
       margin-top: 15px;
       font-size: 14px;
+      line-height: 1.5;
     }
+
+    .status.error { color: #ff8296; }
+    .status.success { color: #75e6a3; }
 
     footer {
       text-align: center;
@@ -187,9 +226,8 @@
   </nav>
 
   <div id="authButtons">
-    <button class="google" onclick="loginWithGoogle()">
-      🔵 Войти через Google
-    </button>
+    <button onclick="openAuth('register')">Создать аккаунт</button>
+    <button class="secondary" onclick="openAuth('login')">Войти</button>
   </div>
 
   <div id="userAccount" class="account" hidden>
@@ -259,20 +297,63 @@
   <section id="account">
     <h2>Твой аккаунт NOVAPLAY</h2>
 
-    <div class="card">
+    <div class="card auth-card" id="authPanel">
       <div class="emoji">👤</div>
-      <h3 id="accountTitle">Добро пожаловать!</h3>
-      <p id="accountDescription">
-        Войди через Google, чтобы создать свой аккаунт NOVAPLAY.
+
+      <h3 id="authTitle">Создай свой аккаунт!</h3>
+
+      <p id="authDescription">
+        Присоединяйся к игровой вселенной NOVAPLAY.
       </p>
 
-      <button class="google" id="accountLogin"
-        onclick="loginWithGoogle()">
-        🔵 Войти через Google
+      <form id="authForm">
+        <div id="usernameField">
+          <input
+            id="username"
+            type="text"
+            placeholder="Игровой никнейм"
+            maxlength="24"
+            autocomplete="username"
+          >
+        </div>
+
+        <input
+          id="email"
+          type="email"
+          placeholder="Электронная почта"
+          required
+          autocomplete="email"
+        >
+
+        <input
+          id="password"
+          type="password"
+          placeholder="Пароль (минимум 6 символов)"
+          required
+          minlength="6"
+          autocomplete="new-password"
+        >
+
+        <button id="submitButton" type="submit">
+          Создать аккаунт
+        </button>
+      </form>
+
+      <button class="auth-switch" id="switchAuth" type="button"
+        onclick="switchAuthMode()">
+        Уже есть аккаунт? Войти
       </button>
+
+      <p class="status" id="authStatus">
+        Подключение к NOVAPLAY...
+      </p>
     </div>
 
-    <p class="status" id="authStatus">Подключение к NOVAPLAY...</p>
+    <div class="card" id="loggedInPanel" hidden>
+      <div class="emoji">👑</div>
+      <h3 id="accountTitle">Добро пожаловать!</h3>
+      <p id="accountDescription">Ты вошёл в NOVAPLAY.</p>
+    </div>
   </section>
 
 </main>
@@ -284,7 +365,6 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <script>
-  // ВСТАВЬ СВОИ ДВА ЗНАЧЕНИЯ SUPABASE
   const SUPABASE_URL = "https://vzrnvzcvxduuxvsmnbql.supabase.co";
   const SUPABASE_KEY = "sb_publishable_RHiSFSn4FuePhMb89aVAsQ_QCXuN8fp";
 
@@ -295,23 +375,191 @@
 
   const authButtons = document.getElementById("authButtons");
   const userAccount = document.getElementById("userAccount");
-  const playerName = document.getElementById("playerName");
-  const playerEmail = document.getElementById("playerEmail");
+  const authPanel = document.getElementById("authPanel");
+  const loggedInPanel = document.getElementById("loggedInPanel");
+  const authForm = document.getElementById("authForm");
   const authStatus = document.getElementById("authStatus");
 
-  async function loginWithGoogle() {
-    authStatus.textContent = "Переход к Google...";
+  let authMode = "register";
+  let currentUser = null;
 
-    const { error } = await supabaseClient.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: window.location.origin
-      }
+  function setStatus(message, type = "") {
+    authStatus.textContent = message;
+    authStatus.className = "status " + type;
+  }
+
+  function setLoading(loading) {
+    document.getElementById("submitButton").disabled = loading;
+    document.getElementById("switchAuth").disabled = loading;
+  }
+
+  function openAuth(mode) {
+    if (currentUser) {
+      document.getElementById("account").scrollIntoView({
+        behavior: "smooth"
+      });
+      return;
+    }
+
+    authMode = mode;
+    updateAuthInterface();
+
+    document.getElementById("account").scrollIntoView({
+      behavior: "smooth"
     });
+  }
+
+  function switchAuthMode() {
+    authMode = authMode === "register" ? "login" : "register";
+    updateAuthInterface();
+    setStatus("");
+  }
+
+  function updateAuthInterface() {
+    const registering = authMode === "register";
+
+    document.getElementById("authTitle").textContent =
+      registering ? "Создай свой аккаунт!" : "С возвращением!";
+
+    document.getElementById("authDescription").textContent =
+      registering
+        ? "Присоединяйся к игровой вселенной NOVAPLAY."
+        : "Войди в свой аккаунт NOVAPLAY.";
+
+    document.getElementById("usernameField").hidden = !registering;
+
+    document.getElementById("username").required = registering;
+
+    document.getElementById("password").autocomplete =
+      registering ? "new-password" : "current-password";
+
+    document.getElementById("submitButton").textContent =
+      registering ? "Создать аккаунт" : "Войти";
+
+    document.getElementById("switchAuth").textContent =
+      registering
+        ? "Уже есть аккаунт? Войти"
+        : "Нет аккаунта? Зарегистрироваться";
+  }
+
+  async function savePlayerProfile(user, username) {
+    const fallbackName =
+      username ||
+      user.user_metadata?.username ||
+      user.email?.split("@")[0] ||
+      "Игрок";
+
+    const displayName =
+      user.user_metadata?.display_name || fallbackName;
+
+    const { error } = await supabaseClient
+      .from("players")
+      .upsert({
+        id: user.id,
+        username: fallbackName,
+        display_name: displayName
+      }, {
+        onConflict: "id"
+      });
 
     if (error) {
-      authStatus.textContent = "Ошибка: " + error.message;
-      alert("Не удалось войти: " + error.message);
+      console.error("Profile error:", error);
+      throw new Error(
+        "Аккаунт создан, но профиль не удалось сохранить: " +
+        error.message
+      );
+    }
+
+    return displayName;
+  }
+
+  async function handleAuth(event) {
+    event.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+    const username = document.getElementById("username").value.trim();
+
+    if (authMode === "register" && username.length < 3) {
+      setStatus("Никнейм должен содержать минимум 3 символа.", "error");
+      return;
+    }
+
+    if (password.length < 6) {
+      setStatus("Пароль должен содержать минимум 6 символов.", "error");
+      return;
+    }
+
+    setLoading(true);
+    setStatus(
+      authMode === "register"
+        ? "Создаём твой аккаунт..."
+        : "Выполняем вход..."
+    );
+
+    try {
+      if (authMode === "register") {
+        const { data, error } = await supabaseClient.auth.signUp({
+          email,
+          password,
+          options: {
+            emailRedirectTo: window.location.origin,
+            data: {
+              username: username,
+              display_name: username
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session && data.user) {
+          try {
+            await savePlayerProfile(data.user, username);
+          } catch (profileError) {
+            console.error(profileError);
+            setStatus(profileError.message, "error");
+            return;
+          }
+
+          setStatus("Аккаунт успешно создан!", "success");
+          authForm.reset();
+        } else {
+          setStatus(
+            "Почти готово! Проверь почту и перейди по ссылке подтверждения. Затем вернись сюда и войди.",
+            "success"
+          );
+          authMode = "login";
+          updateAuthInterface();
+        }
+
+      } else {
+        const { data, error } =
+          await supabaseClient.auth.signInWithPassword({
+            email,
+            password
+          });
+
+        if (error) throw error;
+
+        if (data.user) {
+          try {
+            await savePlayerProfile(data.user);
+          } catch (profileError) {
+            console.error(profileError);
+            setStatus(profileError.message, "error");
+            return;
+          }
+
+          setStatus("Добро пожаловать обратно!", "success");
+        }
+      }
+
+    } catch (error) {
+      console.error(error);
+      setStatus("Ошибка: " + error.message, "error");
+    } finally {
+      setLoading(false);
     }
   }
 
@@ -323,63 +571,72 @@
     }
   }
 
-  function showUser(user) {
-    if (user) {
-      const metadata = user.user_metadata || {};
+  async function showUser(user) {
+    currentUser = user;
 
-      const name =
-        metadata.full_name ||
-        metadata.name ||
-        metadata.preferred_username ||
-        user.email ||
-        "Игрок";
-
-      authButtons.hidden = true;
-      userAccount.hidden = false;
-
-      playerName.textContent = name;
-      playerEmail.textContent = user.email || "";
-
-      document.getElementById("accountTitle").textContent =
-        "Привет, " + name + "!";
-
-      document.getElementById("accountDescription").textContent =
-        "Ты вошёл в NOVAPLAY. Добро пожаловать в игровую вселенную!";
-
-      document.getElementById("accountLogin").hidden = true;
-
-      authStatus.textContent = "Ты успешно вошёл в NOVAPLAY!";
-    } else {
+    if (!user) {
       authButtons.hidden = false;
       userAccount.hidden = true;
+      authPanel.hidden = false;
+      loggedInPanel.hidden = true;
 
-      document.getElementById("accountTitle").textContent =
-        "Добро пожаловать!";
-
-      document.getElementById("accountDescription").textContent =
-        "Войди через Google, чтобы создать свой аккаунт NOVAPLAY.";
-
-      document.getElementById("accountLogin").hidden = false;
-
-      authStatus.textContent = "Ты не авторизован.";
+      setStatus("Ты не авторизован.");
+      return;
     }
+
+    let name =
+      user.user_metadata?.display_name ||
+      user.user_metadata?.username ||
+      user.email?.split("@")[0] ||
+      "Игрок";
+
+    try {
+      const { data, error } = await supabaseClient
+        .from("players")
+        .select("username, display_name")
+        .eq("id", user.id)
+        .maybeSingle();
+
+      if (!error && data) {
+        name = data.display_name || data.username || name;
+      }
+    } catch (error) {
+      console.warn("Не удалось загрузить профиль:", error);
+    }
+
+    authButtons.hidden = true;
+    userAccount.hidden = false;
+    authPanel.hidden = true;
+    loggedInPanel.hidden = false;
+
+    document.getElementById("playerName").textContent = name;
+    document.getElementById("playerEmail").textContent =
+      user.email || "";
+
+    document.getElementById("accountTitle").textContent =
+      "Привет, " + name + "!";
+
+    document.getElementById("accountDescription").textContent =
+      "Твой аккаунт NOVAPLAY активен. Добро пожаловать в игровую вселенную!";
+
+    setStatus("Ты успешно вошёл в NOVAPLAY!", "success");
   }
 
   async function initializeAuth() {
     try {
-      const { data, error } = await supabaseClient.auth.getSession();
+      const { data, error } =
+        await supabaseClient.auth.getSession();
 
       if (error) throw error;
 
-      showUser(data.session ? data.session.user : null);
+      await showUser(data.session ? data.session.user : null);
 
       supabaseClient.auth.onAuthStateChange((_event, session) => {
         showUser(session ? session.user : null);
       });
 
     } catch (error) {
-      authStatus.textContent =
-        "Ошибка подключения: " + error.message;
+      setStatus("Ошибка подключения: " + error.message, "error");
     }
   }
 
@@ -393,11 +650,15 @@
     alert("NOVAPLAY STUDIO появится в следующих обновлениях!");
   }
 
+  authForm.addEventListener("submit", handleAuth);
+
   if (window.supabase) {
     initializeAuth();
   } else {
-    authStatus.textContent =
-      "Не удалось загрузить библиотеку Supabase. Проверь интернет-соединение.";
+    setStatus(
+      "Не удалось загрузить библиотеку Supabase. Проверь интернет.",
+      "error"
+    );
   }
 </script>
 
