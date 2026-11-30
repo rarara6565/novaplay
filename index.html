@@ -2,826 +2,461 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOVAPLAY — Твоя игровая вселенная</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      color: white;
-      background: #101323;
-    }
-
-    header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 15px;
-      padding: 20px 7%;
-      background: #171b30;
-      border-bottom: 1px solid #303653;
-    }
-
-    .logo {
-      font-size: 27px;
-      font-weight: 900;
-      color: #8d78ff;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 20px;
-    }
-
-    nav a {
-      color: white;
-      text-decoration: none;
-    }
-
-    nav a:hover { color: #a895ff; }
-
-    .hero {
-      min-height: 570px;
-      padding: 110px 8%;
-      background:
-        radial-gradient(circle at 75% 40%, #4939a5, transparent 40%),
-        linear-gradient(120deg, #171b36, #101323);
-    }
-
-    h1 {
-      font-size: clamp(42px, 7vw, 76px);
-      margin: 0 0 20px;
-    }
-
-    h1 span { color: #9c86ff; }
-
-    .hero p {
-      color: #c4c7dc;
-      font-size: 19px;
-      max-width: 550px;
-      line-height: 1.6;
-    }
-
-    button {
-      border: 0;
-      border-radius: 12px;
-      padding: 15px 24px;
-      margin: 12px 10px 0 0;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-      color: white;
-      background: #7358f5;
-      transition: .2s;
-    }
-
-    button:hover {
-      background: #8973ff;
-      transform: translateY(-2px);
-    }
-
-    button.secondary { background: #303653; }
-
-    button.logout {
-      background: #9c3654;
-      padding: 10px 15px;
-      font-size: 14px;
-    }
-
-    button:disabled {
-      opacity: .6;
-      cursor: wait;
-      transform: none;
-    }
-
-    section { padding: 55px 8%; }
-
-    h2 { font-size: 32px; }
-
-    .cards {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 20px;
-    }
-
-    .card {
-      background: #1b2038;
-      border: 1px solid #303653;
-      border-radius: 17px;
-      padding: 25px;
-    }
-
-    .card .emoji { font-size: 42px; }
-
-    .account {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      background: #222743;
-      border: 1px solid #454d73;
-      border-radius: 14px;
-      padding: 10px 14px;
-    }
-
-    .account-info {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      max-width: 180px;
-      overflow-wrap: anywhere;
-    }
-
-    .account-name {
-      font-weight: bold;
-      color: #b6a5ff;
-    }
-
-    .account-email {
-      color: #aeb3cc;
-      font-size: 12px;
-    }
-
-    .avatar {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #343957;
-      border: 2px solid #947fff;
-      flex-shrink: 0;
-    }
-
-    .profile-avatar {
-      width: 120px;
-      height: 120px;
-      border-radius: 50%;
-      object-fit: cover;
-      background: #343957;
-      border: 3px solid #947fff;
-      display: block;
-      margin: 10px 0 18px;
-    }
-
-    .auth-card { max-width: 470px; }
-
-    .auth-card input {
-      display: block;
-      width: 100%;
-      padding: 14px;
-      margin: 10px 0;
-      border: 1px solid #454d73;
-      border-radius: 10px;
-      background: #11172c;
-      color: white;
-      font-size: 16px;
-      outline: none;
-    }
-
-    .auth-card input:focus { border-color: #947fff; }
-
-    .auth-card input::placeholder { color: #8990ac; }
-
-    .auth-switch {
-      color: #b6a5ff;
-      cursor: pointer;
-      text-decoration: underline;
-      background: none;
-      border: 0;
-      padding: 8px 0;
-      margin: 10px 0 0;
-      font-size: 14px;
-    }
-
-    .status {
-      color: #b9b2d8;
-      margin-top: 15px;
-      font-size: 14px;
-      line-height: 1.5;
-    }
-
-    .status.error { color: #ff8296; }
-    .status.success { color: #75e6a3; }
-
-    .avatar-help {
-      color: #aeb3cc;
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    footer {
-      text-align: center;
-      padding: 30px;
-      color: #858ba8;
-      background: #171b30;
-    }
-
-    [hidden] { display: none !important; }
-
-    @media(max-width: 600px) {
-      header { padding: 18px; }
-      nav { gap: 12px; }
-      nav a { font-size: 13px; }
-      .hero { padding: 90px 7%; }
-      section { padding: 40px 7%; }
-      .account { flex-wrap: wrap; }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVAPLAY — Игровая вселенная</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101323;color:white;font-family:Arial,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+:root{--bg:#101323;--panel:#191e35;--panel2:#222844;--border:#303957;--purple:#8067ff;--muted:#a9aec9}
+.layout{min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:#171b30;border-right:1px solid var(--border);padding:24px 16px;z-index:10;overflow-y:auto}
+.logo{font-size:25px;font-weight:900;color:#a18cff;padding:4px 10px 28px}
+.logo span{color:white}
+.nav-label{font-size:11px;color:#777f9e;font-weight:bold;letter-spacing:1.5px;padding:17px 12px 9px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:transparent;color:#c5c9dd;padding:13px 14px;border-radius:11px;margin:3px 0;font-weight:600;transition:.2s}
+.nav-btn:hover{background:#252b49;color:white}
+.nav-btn.active{background:#30275a;color:#c0b1ff}
+.nav-icon{font-size:19px;width:24px;text-align:center}
+.sidebar-bottom{margin-top:30px;border-top:1px solid var(--border);padding-top:18px;color:#858ba8;font-size:12px;line-height:1.6;padding-left:10px}
+.main{margin-left:245px;min-height:100vh}
+.topbar{height:82px;position:sticky;top:0;z-index:5;background:rgba(16,19,35,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:20px;padding:0 35px}
+.search{max-width:570px;flex:1;position:relative}
+.search input{width:100%;background:#202641;border:1px solid #343c5d;color:white;border-radius:12px;padding:13px 16px 13px 43px;outline:none}
+.search input:focus{border-color:var(--purple)}
+.search-icon{position:absolute;left:15px;top:12px;color:#9299b7}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.top-link{background:transparent;color:#c4c8dd;padding:10px}
+.top-link:hover{color:white}
+.primary{background:var(--purple);color:white;padding:12px 19px;border-radius:10px;font-weight:bold}
+.primary:hover{background:#9582ff}
+.secondary{background:#303653;color:white;padding:11px 17px;border-radius:10px;font-weight:bold}
+.logout{background:#913b58;color:white;padding:9px 13px;border-radius:9px;font-size:13px}
+.account-mini{display:flex;align-items:center;gap:10px;background:#222743;padding:7px 10px;border:1px solid #454d73;border-radius:12px;cursor:pointer}
+.avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#343957;border:2px solid #947fff}
+.account-name{font-weight:bold;color:#c1b2ff;font-size:14px}
+.content{padding:34px 38px 70px;max-width:1500px;margin:auto}
+.welcome{background:radial-gradient(circle at 82% 35%,#4939a5,transparent 37%),linear-gradient(115deg,#211b48,#171b36 60%,#171b30);border:1px solid #40366e;border-radius:22px;padding:42px 44px;margin-bottom:38px;position:relative;overflow:hidden}
+.welcome-tag{color:#b7a7ff;font-size:12px;font-weight:bold;letter-spacing:2px}
+.welcome h1{font-size:clamp(34px,5vw,58px);line-height:1.08;margin:17px 0}
+.welcome h1 span{color:#a18cff}
+.welcome p{color:#c4c7dc;max-width:550px;line-height:1.6;font-size:16px}
+.welcome-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:35px 0 17px}
+.section-head h2{font-size:24px;margin:0}
+.muted{color:var(--muted)}
+.empty-games{border:1px dashed #414969;background:#171c31;border-radius:17px;padding:48px 20px;text-align:center}
+.empty-icon{font-size:48px;margin-bottom:12px}
+.empty-games h3{margin:8px 0;font-size:20px}
+.empty-games p{color:var(--muted);max-width:470px;margin:10px auto 20px;line-height:1.6}
+.quick-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.quick-card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;min-height:155px}
+.quick-card .icon{font-size:30px}
+.quick-card h3{margin:13px 0 7px}
+.quick-card p{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.page{display:none}
+.page.active{display:block}
+.page-title{font-size:32px;margin:5px 0 8px}
+.page-subtitle{color:var(--muted);line-height:1.6;margin:0 0 28px}
+.feature-panel{background:var(--panel);border:1px solid var(--border);border-radius:17px;padding:25px;margin-bottom:18px}
+.feature-panel h3{margin-top:0}
+.feature-panel p{color:var(--muted);line-height:1.6}
+.placeholder{padding:45px 20px;text-align:center;border:1px dashed #414969;border-radius:16px;color:var(--muted)}
+.placeholder .big{font-size:42px;margin-bottom:12px}
+.category-row{display:flex;gap:9px;flex-wrap:wrap;margin:15px 0 22px}
+.category{padding:9px 14px;border-radius:30px;background:#222844;color:#c9cce0;border:1px solid #343d5e;font-size:13px}
+.auth-card{max-width:470px}
+.auth-card input{display:block;width:100%;padding:14px;margin:10px 0;border:1px solid #454d73;border-radius:10px;background:#11172c;color:white;font-size:16px;outline:none}
+.auth-card input:focus{border-color:#947fff}
+.auth-switch{color:#b6a5ff;cursor:pointer;text-decoration:underline;background:none;padding:8px 0;margin-top:10px}
+.status{color:#b9b2d8;margin-top:15px;font-size:14px;line-height:1.5}
+.status.error{color:#ff8296}.status.success{color:#75e6a3}
+.profile-avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#343957;border:3px solid #947fff;display:block;margin:10px 0 18px}
+.avatar-help{color:var(--muted);font-size:13px;line-height:1.5}
+.account-panel{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.account-panel .profile-avatar{margin:0}
+.mobile-menu{display:none;background:transparent;color:white;font-size:23px}
+footer{padding:30px;text-align:center;color:#777f9e;border-top:1px solid var(--border);font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.sidebar{width:210px}.main{margin-left:210px}.content{padding:25px 22px}
+.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+.sidebar{width:270px;transform:translateX(-100%);transition:.25s;box-shadow:15px 0 35px #0008}
+.sidebar.open{transform:translateX(0)}
+.main{margin-left:0}
+.topbar{height:68px;padding:0 14px;gap:10px}
+.mobile-menu{display:block}
+.top-link{display:none}
+.content{padding:18px 14px 45px}
+.welcome{padding:29px 23px}
+.welcome h1{font-size:37px}
+.quick-grid{grid-template-columns:1fr}
+.top-right .account-name{display:none}
+}
+</style>
 </head>
-
 <body>
 
-<header>
-  <div class="logo">✦ NOVAPLAY</div>
+<aside class="sidebar" id="sidebar">
+  <div class="logo">✦ NOVA<span>PLAY</span></div>
 
-  <nav>
-    <a href="#discover">Игры</a>
-    <a href="#studio">Studio</a>
-    <a href="#account">Аккаунт</a>
-  </nav>
+  <div class="nav-label">ПЛАТФОРМА</div>
+  <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Главная</button>
+  <button class="nav-btn" data-page="discover"><span class="nav-icon">🎮</span>Игры</button>
+  <button class="nav-btn" data-page="friends"><span class="nav-icon">👥</span>Друзья</button>
+  <button class="nav-btn" data-page="communities"><span class="nav-icon">🌐</span>Сообщества</button>
 
-  <div id="authButtons">
-    <button onclick="openAuth('register')">Создать аккаунт</button>
-    <button class="secondary" onclick="openAuth('login')">Войти</button>
+  <div class="nav-label">СОЗДАНИЕ</div>
+  <button class="nav-btn" data-page="studio"><span class="nav-icon">🛠️</span>NOVAPLAY Studio</button>
+
+  <div class="nav-label">МОЙ АККАУНТ</div>
+  <button class="nav-btn" data-page="account"><span class="nav-icon">👤</span>Профиль</button>
+
+  <div class="sidebar-bottom">
+    NOVAPLAY © 2026<br>
+    Твоя игровая вселенная.
   </div>
+</aside>
 
-  <div id="userAccount" class="account" hidden>
-    <img id="headerAvatar" class="avatar" alt="Аватар игрока" hidden>
-    <div class="account-info">
-      <span class="account-name" id="playerName">Игрок</span>
-      <span class="account-email" id="playerEmail"></span>
+<div class="main">
+<header class="topbar">
+  <button class="mobile-menu" id="mobileMenu" aria-label="Открыть меню">☰</button>
+  <div class="search">
+    <span class="search-icon">⌕</span>
+    <input id="gameSearch" type="search" placeholder="Поиск игр и авторов...">
+  </div>
+  <div class="top-right">
+    <button class="top-link" onclick="showPage('friends')">Друзья</button>
+    <div id="authButtons">
+      <button class="primary" onclick="openAuth('login')">Войти</button>
     </div>
-    <button class="logout" onclick="logout()">Выйти</button>
+    <div id="userAccount" class="account-mini" hidden onclick="showPage('account')">
+      <img id="headerAvatar" class="avatar" alt="Аватар" hidden>
+      <span class="account-name" id="playerName">Игрок</span>
+    </div>
   </div>
 </header>
 
-<main>
+<main class="content">
 
-  <div class="hero">
-    <h1>ТВОЯ ИГРА.<br>
-      <span>ТВОЯ ВСЕЛЕННАЯ.</span>
-    </h1>
-
-    <p>
-      Открывай удивительные миры, играй с друзьями
-      и создавай собственные игры вместе с NOVAPLAY!
-    </p>
-
-    <button onclick="goToDiscover()">Начать играть</button>
-
-    <button class="secondary"
-      onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">
-      Создать игру
-    </button>
-  </div>
-
-  <section id="discover">
-    <h2>Открывай новые миры</h2>
-
-    <div class="cards">
-      <div class="card">
-        <div class="emoji">🎮</div>
-        <h3>NOVAPLAY DISCOVER</h3>
-        <p>Находи интересные игры и приключения.</p>
+  <section class="page active" id="page-home">
+    <div class="welcome">
+      <div class="welcome-tag">ТВОЯ ИГРОВАЯ ВСЕЛЕННАЯ</div>
+      <h1>Добро пожаловать<br>в <span>NOVAPLAY</span></h1>
+      <p>Открывай новые миры, находи друзей и создавай собственные 3D-игры. Твоя фантазия — твои правила!</p>
+      <div class="welcome-actions">
+        <button class="primary" onclick="showPage('discover')">Открыть игры</button>
+        <button class="secondary" onclick="showPage('studio')">Создать игру</button>
       </div>
+    </div>
 
-      <div class="card">
-        <div class="emoji">👥</div>
-        <h3>NOVAPLAY FRIENDS</h3>
-        <p>Играй вместе с друзьями.</p>
-      </div>
+    <div class="section-head">
+      <h2>Популярные игры</h2>
+      <span class="muted">NOVAPLAY DISCOVER</span>
+    </div>
+    <div class="empty-games">
+      <div class="empty-icon">🎮</div>
+      <h3>Пока здесь нет игр</h3>
+      <p>Игры появятся здесь, когда NOVA Creators начнут создавать и публиковать свои проекты.</p>
+      <button class="primary" onclick="showPage('studio')">Создать первую игру</button>
+    </div>
 
-      <div class="card">
-        <div class="emoji">🏆</div>
-        <h3>NOVACOINS</h3>
-        <p>Зарабатывай награды и участвуй в событиях.</p>
+    <div class="section-head"><h2>Разделы NOVAPLAY</h2></div>
+    <div class="quick-grid">
+      <div class="quick-card"><div class="icon">🎮</div><h3>Игры</h3><p>Открывай игровые миры сообщества NOVAPLAY.</p></div>
+      <div class="quick-card"><div class="icon">👥</div><h3>Друзья</h3><p>Находи игроков и добавляй их в друзья.</p></div>
+      <div class="quick-card"><div class="icon">🌐</div><h3>Сообщества</h3><p>Объединяйся с другими NOVA Players.</p></div>
+    </div>
+  </section>
+
+  <section class="page" id="page-discover">
+    <h1 class="page-title">Игры</h1>
+    <p class="page-subtitle">Исследуй проекты сообщества NOVAPLAY.</p>
+    <div class="category-row">
+      <span class="category">Все игры</span>
+      <span class="category">Приключения</span>
+      <span class="category">Хоррор</span>
+      <span class="category">Симуляторы</span>
+      <span class="category">Песочницы</span>
+    </div>
+    <div class="empty-games">
+      <div class="empty-icon">🕹️</div>
+      <h3>Каталог пока пуст</h3>
+      <p>Здесь появятся настоящие игры, опубликованные пользователями. Мы не добавляем демонстрационные проекты.</p>
+      <button class="primary" onclick="showPage('studio')">Перейти в Studio</button>
+    </div>
+  </section>
+
+  <section class="page" id="page-friends">
+    <h1 class="page-title">Друзья</h1>
+    <p class="page-subtitle">Твои знакомые и другие NOVA Players.</p>
+    <div class="feature-panel">
+      <h3>👥 Твои друзья</h3>
+      <div class="placeholder">
+        <div class="big">🤝</div>
+        <strong>Здесь пока никого нет</strong>
+        <p>Система поиска игроков и заявок в друзья появится в следующем этапе разработки.</p>
       </div>
     </div>
   </section>
 
-  <section id="studio">
-    <h2>Твори собственные игры</h2>
-
-    <div class="card">
-      <div class="emoji">🛠️</div>
-      <h3>NOVAPLAY STUDIO</h3>
-      <p>Создавай свои игровые миры. Твоя фантазия — твои правила!</p>
-      <button onclick="studioMessage()">Открыть Studio</button>
+  <section class="page" id="page-communities">
+    <h1 class="page-title">NOVA Communities</h1>
+    <p class="page-subtitle">Сообщества игроков и разработчиков NOVAPLAY.</p>
+    <div class="feature-panel">
+      <div class="placeholder">
+        <div class="big">🌐</div>
+        <strong>Сообществ пока нет</strong>
+        <p>Здесь будут открытые и закрытые сообщества, созданные пользователями.</p>
+      </div>
     </div>
   </section>
 
-  <section id="account">
-    <h2>Твой аккаунт NOVAPLAY</h2>
+  <section class="page" id="page-studio">
+    <h1 class="page-title">NOVAPLAY Studio</h1>
+    <p class="page-subtitle">Создавай собственные 3D-миры с помощью NOVA Engine.</p>
+    <div class="feature-panel">
+      <div class="icon" style="font-size:42px">🛠️</div>
+      <h2>Твоя игра начинается здесь</h2>
+      <p>В будущем здесь будут простой визуальный редактор и продвинутый режим с кодом, сценами и объектами.</p>
+      <button class="primary" onclick="studioMessage()">Открыть редактор</button>
+      <p class="muted" style="font-size:12px">NOVAPLAY Studio находится в разработке.</p>
+    </div>
+  </section>
 
-    <div class="card auth-card" id="authPanel">
-      <div class="emoji">👤</div>
+  <section class="page" id="page-account">
+    <h1 class="page-title">Мой аккаунт</h1>
+    <p class="page-subtitle">Управляй своим профилем NOVAPLAY.</p>
 
-      <h3 id="authTitle">Создай свой аккаунт!</h3>
-
-      <p id="authDescription">
-        Присоединяйся к игровой вселенной NOVAPLAY.
-      </p>
-
+    <div class="feature-panel auth-card" id="authPanel">
+      <h2 id="authTitle">Войди в NOVAPLAY</h2>
+      <p id="authDescription" class="muted">Войди или создай аккаунт, чтобы присоединиться к платформе.</p>
       <form id="authForm">
-        <div id="usernameField">
-          <input
-            id="username"
-            type="text"
-            placeholder="Игровой никнейм"
-            maxlength="24"
-            autocomplete="username"
-          >
+        <div id="usernameField" hidden>
+          <input id="username" type="text" placeholder="Игровой никнейм" maxlength="24" autocomplete="username">
         </div>
-
-        <input
-          id="email"
-          type="email"
-          placeholder="Электронная почта"
-          required
-          autocomplete="email"
-        >
-
-        <input
-          id="password"
-          type="password"
-          placeholder="Пароль (минимум 6 символов)"
-          required
-          minlength="6"
-          autocomplete="new-password"
-        >
-
-        <button id="submitButton" type="submit">
-          Создать аккаунт
-        </button>
+        <input id="email" type="email" placeholder="Электронная почта" required autocomplete="email">
+        <input id="password" type="password" placeholder="Пароль (минимум 6 символов)" required minlength="6" autocomplete="current-password">
+        <button id="submitButton" class="primary" type="submit">Войти</button>
       </form>
-
-      <button class="auth-switch" id="switchAuth" type="button"
-        onclick="switchAuthMode()">
-        Уже есть аккаунт? Войти
-      </button>
-
-      <p class="status" id="authStatus">
-        Подключение к NOVAPLAY...
-      </p>
+      <button class="auth-switch" id="switchAuth" type="button" onclick="switchAuthMode()">Нет аккаунта? Зарегистрироваться</button>
+      <p class="status" id="authStatus">Подключение к NOVAPLAY...</p>
     </div>
 
-    <div class="card" id="loggedInPanel" hidden>
-      <h3 id="accountTitle">Добро пожаловать!</h3>
-
-      <img
-        id="profileAvatar"
-        class="profile-avatar"
-        alt="Твоя аватарка"
-        hidden
-      >
-
-      <div id="avatarPlaceholder" class="emoji">👑</div>
-
-      <p id="accountDescription">Ты вошёл в NOVAPLAY.</p>
-
+    <div class="feature-panel" id="loggedInPanel" hidden>
+      <div class="account-panel">
+        <img id="profileAvatar" class="profile-avatar" alt="Аватар" hidden>
+        <div>
+          <h2 id="accountTitle">Добро пожаловать!</h2>
+          <p id="accountDescription" class="muted"></p>
+          <p id="playerEmail" class="muted"></p>
+        </div>
+      </div>
       <h3>Твоя аватарка</h3>
-
-      <p class="avatar-help">
-        Выбери изображение с компьютера или телефона.
-        Поддерживаются изображения JPG, PNG и WebP размером до 5 МБ.
-      </p>
-
-      <input
-        id="avatarInput"
-        type="file"
-        accept="image/png,image/jpeg,image/webp,image/gif"
-        hidden
-      >
-
-      <button id="chooseAvatarButton" type="button"
-        onclick="document.getElementById('avatarInput').click()">
-        🖼️ Выбрать аватарку
-      </button>
-
-      <p class="status" id="avatarStatus">
-        Аватарка пока не загружена.
-      </p>
+      <p class="avatar-help">JPG, PNG, WebP или GIF. Максимальный размер — 5 МБ.</p>
+      <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+      <button id="chooseAvatarButton" class="primary" type="button" onclick="document.getElementById('avatarInput').click()">🖼️ Выбрать аватарку</button>
+      <p class="status" id="avatarStatus">Аватарка пока не загружена.</p>
+      <button class="logout" onclick="logout()">Выйти из аккаунта</button>
     </div>
   </section>
 
 </main>
-
-<footer>
-  © 2026 NOVAPLAY. Твоя игровая вселенная.
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<footer>© 2026 NOVAPLAY · Твоя игровая вселенная</footer>
+</div>
 
 <script>
-  const SUPABASE_URL = "https://vzrnvzcvxduuxvsmnbql.supabase.co";
-  const SUPABASE_KEY = "sb_publishable_RHiSFSn4FuePhMb89aVAsQ_QCXuN8fp";
+const SUPABASE_URL="https://vzrnvzcvxduuxvsmnbql.supabase.co";
+const SUPABASE_KEY="sb_publishable_RHiSFSn4FuePhMb89aVAsQ_QCXuN8fp";
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-  const supabaseClient = window.supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
+const authButtons=document.getElementById("authButtons");
+const userAccount=document.getElementById("userAccount");
+const authPanel=document.getElementById("authPanel");
+const loggedInPanel=document.getElementById("loggedInPanel");
+const authForm=document.getElementById("authForm");
+const authStatus=document.getElementById("authStatus");
+let authMode="login";
+let currentUser=null;
 
-  const authButtons = document.getElementById("authButtons");
-  const userAccount = document.getElementById("userAccount");
-  const authPanel = document.getElementById("authPanel");
-  const loggedInPanel = document.getElementById("loggedInPanel");
-  const authForm = document.getElementById("authForm");
-  const authStatus = document.getElementById("authStatus");
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const page=document.getElementById("page-"+name);
+  if(page)page.classList.add("active");
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
+  document.getElementById("sidebar").classList.remove("open");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+  btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+document.getElementById("mobileMenu").addEventListener("click",()=>{
+  document.getElementById("sidebar").classList.toggle("open");
+});
+document.getElementById("gameSearch").addEventListener("keydown",e=>{
+  if(e.key==="Enter")showPage("discover");
+});
 
-  let authMode = "register";
-  let currentUser = null;
-
-  function setStatus(message, type = "") {
-    authStatus.textContent = message;
-    authStatus.className = "status " + type;
-  }
-
-  function setAvatarStatus(message, type = "") {
-    const element = document.getElementById("avatarStatus");
-    element.textContent = message;
-    element.className = "status " + type;
-  }
-
-  function setLoading(loading) {
-    document.getElementById("submitButton").disabled = loading;
-    document.getElementById("switchAuth").disabled = loading;
-  }
-
-  function openAuth(mode) {
-    if (currentUser) {
-      document.getElementById("account").scrollIntoView({
-        behavior: "smooth"
+function setStatus(message,type=""){
+  authStatus.textContent=message;
+  authStatus.className="status "+type;
+}
+function setAvatarStatus(message,type=""){
+  const el=document.getElementById("avatarStatus");
+  el.textContent=message;
+  el.className="status "+type;
+}
+function setLoading(loading){
+  document.getElementById("submitButton").disabled=loading;
+  document.getElementById("switchAuth").disabled=loading;
+}
+function openAuth(mode){
+  if(currentUser){showPage("account");return;}
+  authMode=mode;
+  updateAuthInterface();
+  showPage("account");
+}
+function switchAuthMode(){
+  authMode=authMode==="register"?"login":"register";
+  updateAuthInterface();
+  setStatus("");
+}
+function updateAuthInterface(){
+  const registering=authMode==="register";
+  document.getElementById("authTitle").textContent=registering?"Создай свой аккаунт!":"С возвращением!";
+  document.getElementById("authDescription").textContent=registering?"Присоединяйся к NOVAPLAY.":"Войди в свой аккаунт NOVAPLAY.";
+  document.getElementById("usernameField").hidden=!registering;
+  document.getElementById("username").required=registering;
+  document.getElementById("password").autocomplete=registering?"new-password":"current-password";
+  document.getElementById("submitButton").textContent=registering?"Создать аккаунт":"Войти";
+  document.getElementById("switchAuth").textContent=registering?"Уже есть аккаунт? Войти":"Нет аккаунта? Зарегистрироваться";
+}
+async function savePlayerProfile(user,username){
+  const fallbackName=username||user.user_metadata?.username||user.email?.split("@")[0]||"Игрок";
+  const displayName=user.user_metadata?.display_name||fallbackName;
+  const {error}=await supabaseClient.from("players").upsert({
+    id:user.id,username:fallbackName,display_name:displayName
+  },{onConflict:"id"});
+  if(error)throw new Error("Профиль не удалось сохранить: "+error.message);
+  return displayName;
+}
+async function handleAuth(event){
+  event.preventDefault();
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const username=document.getElementById("username").value.trim();
+  if(authMode==="register"&&username.length<3){setStatus("Никнейм должен содержать минимум 3 символа.","error");return;}
+  if(password.length<6){setStatus("Пароль должен содержать минимум 6 символов.","error");return;}
+  setLoading(true);
+  setStatus(authMode==="register"?"Создаём аккаунт...":"Выполняем вход...");
+  try{
+    if(authMode==="register"){
+      const {data,error}=await supabaseClient.auth.signUp({
+        email,password,
+        options:{emailRedirectTo:window.location.origin,data:{username,display_name:username}}
       });
-      return;
+      if(error)throw error;
+      if(data.session&&data.user){
+        await savePlayerProfile(data.user,username);
+        setStatus("Аккаунт успешно создан!","success");
+        authForm.reset();
+      }else{
+        setStatus("Проверь почту и перейди по ссылке подтверждения. Затем вернись и войди.","success");
+        authMode="login";updateAuthInterface();
+      }
+    }else{
+      const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+      if(error)throw error;
+      if(data.user)await savePlayerProfile(data.user);
+      setStatus("Добро пожаловать обратно!","success");
     }
-
-    authMode = mode;
-    updateAuthInterface();
-
-    document.getElementById("account").scrollIntoView({
-      behavior: "smooth"
+  }catch(error){
+    console.error(error);setStatus("Ошибка: "+error.message,"error");
+  }finally{setLoading(false);}
+}
+async function uploadAvatar(event){
+  const file=event.target.files?.[0];
+  if(!file)return;
+  if(!currentUser){setAvatarStatus("Сначала войди в аккаунт.","error");return;}
+  const allowed=["image/jpeg","image/png","image/webp","image/gif"];
+  if(!allowed.includes(file.type)){setAvatarStatus("Выбери JPG, PNG, WebP или GIF.","error");event.target.value="";return;}
+  if(file.size>5*1024*1024){setAvatarStatus("Максимальный размер — 5 МБ.","error");event.target.value="";return;}
+  const button=document.getElementById("chooseAvatarButton");
+  button.disabled=true;setAvatarStatus("Загружаем аватарку...");
+  try{
+    const extension=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
+    const filePath=currentUser.id+"/"+Date.now()+"."+extension;
+    const {error:uploadError}=await supabaseClient.storage.from("avatars").upload(filePath,file,{
+      cacheControl:"3600",upsert:false,contentType:file.type
     });
-  }
-
-  function switchAuthMode() {
-    authMode = authMode === "register" ? "login" : "register";
-    updateAuthInterface();
-    setStatus("");
-  }
-
-  function updateAuthInterface() {
-    const registering = authMode === "register";
-
-    document.getElementById("authTitle").textContent =
-      registering ? "Создай свой аккаунт!" : "С возвращением!";
-
-    document.getElementById("authDescription").textContent =
-      registering
-        ? "Присоединяйся к игровой вселенной NOVAPLAY."
-        : "Войди в свой аккаунт NOVAPLAY.";
-
-    document.getElementById("usernameField").hidden = !registering;
-    document.getElementById("username").required = registering;
-
-    document.getElementById("password").autocomplete =
-      registering ? "new-password" : "current-password";
-
-    document.getElementById("submitButton").textContent =
-      registering ? "Создать аккаунт" : "Войти";
-
-    document.getElementById("switchAuth").textContent =
-      registering
-        ? "Уже есть аккаунт? Войти"
-        : "Нет аккаунта? Зарегистрироваться";
-  }
-
-  async function savePlayerProfile(user, username) {
-    const fallbackName =
-      username ||
-      user.user_metadata?.username ||
-      user.email?.split("@")[0] ||
-      "Игрок";
-
-    const displayName =
-      user.user_metadata?.display_name || fallbackName;
-
-    const { error } = await supabaseClient
-      .from("players")
-      .upsert({
-        id: user.id,
-        username: fallbackName,
-        display_name: displayName
-      }, {
-        onConflict: "id"
-      });
-
-    if (error) {
-      console.error("Profile error:", error);
-      throw new Error(
-        "Аккаунт создан, но профиль не удалось сохранить: " +
-        error.message
-      );
-    }
-
-    return displayName;
-  }
-
-  async function handleAuth(event) {
-    event.preventDefault();
-
-    const email = document.getElementById("email").value.trim();
-    const password = document.getElementById("password").value;
-    const username = document.getElementById("username").value.trim();
-
-    if (authMode === "register" && username.length < 3) {
-      setStatus("Никнейм должен содержать минимум 3 символа.", "error");
-      return;
-    }
-
-    if (password.length < 6) {
-      setStatus("Пароль должен содержать минимум 6 символов.", "error");
-      return;
-    }
-
-    setLoading(true);
-    setStatus(
-      authMode === "register"
-        ? "Создаём твой аккаунт..."
-        : "Выполняем вход..."
-    );
-
-    try {
-      if (authMode === "register") {
-        const { data, error } = await supabaseClient.auth.signUp({
-          email,
-          password,
-          options: {
-            emailRedirectTo: window.location.origin,
-            data: {
-              username: username,
-              display_name: username
-            }
-          }
-        });
-
-        if (error) throw error;
-
-        if (data.session && data.user) {
-          await savePlayerProfile(data.user, username);
-          setStatus("Аккаунт успешно создан!", "success");
-          authForm.reset();
-        } else {
-          setStatus(
-            "Почти готово! Проверь почту и перейди по ссылке подтверждения. Затем вернись сюда и войди.",
-            "success"
-          );
-          authMode = "login";
-          updateAuthInterface();
-        }
-
-      } else {
-        const { data, error } =
-          await supabaseClient.auth.signInWithPassword({
-            email,
-            password
-          });
-
-        if (error) throw error;
-
-        if (data.user) {
-          await savePlayerProfile(data.user);
-          setStatus("Добро пожаловать обратно!", "success");
-        }
-      }
-
-    } catch (error) {
-      console.error(error);
-      setStatus("Ошибка: " + error.message, "error");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function uploadAvatar(event) {
-    const file = event.target.files?.[0];
-
-    if (!file) return;
-
-    if (!currentUser) {
-      setAvatarStatus("Сначала войди в аккаунт.", "error");
-      return;
-    }
-
-    const allowedTypes = [
-      "image/jpeg",
-      "image/png",
-      "image/webp",
-      "image/gif"
-    ];
-
-    if (!allowedTypes.includes(file.type)) {
-      setAvatarStatus(
-        "Выбери изображение JPG, PNG, WebP или GIF.",
-        "error"
-      );
-      event.target.value = "";
-      return;
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setAvatarStatus("Файл слишком большой. Максимум 5 МБ.", "error");
-      event.target.value = "";
-      return;
-    }
-
-    const button = document.getElementById("chooseAvatarButton");
-    button.disabled = true;
-    setAvatarStatus("Загружаем аватарку...");
-
-    try {
-      const extension = file.type === "image/jpeg"
-        ? "jpg"
-        : file.type.split("/")[1];
-
-      const filePath =
-        currentUser.id + "/" + Date.now() + "." + extension;
-
-      const { error: uploadError } = await supabaseClient.storage
-        .from("avatars")
-        .upload(filePath, file, {
-          cacheControl: "3600",
-          upsert: false,
-          contentType: file.type
-        });
-
-      if (uploadError) throw uploadError;
-
-      const { data: publicData } = supabaseClient.storage
-        .from("avatars")
-        .getPublicUrl(filePath);
-
-      const avatarUrl = publicData.publicUrl;
-
-      const { error: profileError } = await supabaseClient
-        .from("players")
-        .update({ avatar_url: avatarUrl })
-        .eq("id", currentUser.id);
-
-      if (profileError) throw profileError;
-
-      displayAvatar(avatarUrl);
-
-      setAvatarStatus("Аватарка успешно загружена! 🎉", "success");
-
-    } catch (error) {
-      console.error("Avatar upload error:", error);
-      setAvatarStatus("Ошибка загрузки: " + error.message, "error");
-    } finally {
-      button.disabled = false;
-      event.target.value = "";
-    }
-  }
-
-  function displayAvatar(url) {
-    const profileImage = document.getElementById("profileAvatar");
-    const headerImage = document.getElementById("headerAvatar");
-    const placeholder = document.getElementById("avatarPlaceholder");
-
-    if (!url) {
-      profileImage.hidden = true;
-      headerImage.hidden = true;
-      placeholder.hidden = false;
-      return;
-    }
-
-    profileImage.src = url;
-    headerImage.src = url;
-
-    profileImage.hidden = false;
-    headerImage.hidden = false;
-    placeholder.hidden = true;
-  }
-
-  async function logout() {
-    const { error } = await supabaseClient.auth.signOut();
-
-    if (error) {
-      alert("Ошибка выхода: " + error.message);
-    }
-  }
-
-  async function showUser(user) {
-    currentUser = user;
-
-    if (!user) {
-      authButtons.hidden = false;
-      userAccount.hidden = true;
-      authPanel.hidden = false;
-      loggedInPanel.hidden = true;
-
-      displayAvatar(null);
-      setStatus("Ты не авторизован.");
-      return;
-    }
-
-    let name =
-      user.user_metadata?.display_name ||
-      user.user_metadata?.username ||
-      user.email?.split("@")[0] ||
-      "Игрок";
-
-    let avatarUrl = null;
-
-    try {
-      const { data, error } = await supabaseClient
-        .from("players")
-        .select("username, display_name, avatar_url")
-        .eq("id", user.id)
-        .maybeSingle();
-
-      if (!error && data) {
-        name = data.display_name || data.username || name;
-        avatarUrl = data.avatar_url || null;
-      } else if (error) {
-        console.warn("Profile load error:", error);
-      }
-    } catch (error) {
-      console.warn("Не удалось загрузить профиль:", error);
-    }
-
-    authButtons.hidden = true;
-    userAccount.hidden = false;
-    authPanel.hidden = true;
-    loggedInPanel.hidden = false;
-
-    document.getElementById("playerName").textContent = name;
-    document.getElementById("playerEmail").textContent =
-      user.email || "";
-
-    document.getElementById("accountTitle").textContent =
-      "Привет, " + name + "!";
-
-    document.getElementById("accountDescription").textContent =
-      "Твой аккаунт NOVAPLAY активен. Добро пожаловать в игровую вселенную!";
-
+    if(uploadError)throw uploadError;
+    const {data:publicData}=supabaseClient.storage.from("avatars").getPublicUrl(filePath);
+    const avatarUrl=publicData.publicUrl;
+    const {error:profileError}=await supabaseClient.from("players").update({avatar_url:avatarUrl}).eq("id",currentUser.id);
+    if(profileError)throw profileError;
     displayAvatar(avatarUrl);
-
-    setAvatarStatus(
-      avatarUrl ? "Твоя аватарка загружена." : "Аватарка пока не загружена."
-    );
-
-    setStatus("Ты успешно вошёл в NOVAPLAY!", "success");
+    setAvatarStatus("Аватарка успешно загружена! 🎉","success");
+  }catch(error){
+    console.error(error);setAvatarStatus("Ошибка загрузки: "+error.message,"error");
+  }finally{button.disabled=false;event.target.value="";}
+}
+function displayAvatar(url){
+  const profile=document.getElementById("profileAvatar");
+  const header=document.getElementById("headerAvatar");
+  if(!url){profile.hidden=true;header.hidden=true;return;}
+  profile.src=url;header.src=url;profile.hidden=false;header.hidden=false;
+}
+async function logout(){
+  const {error}=await supabaseClient.auth.signOut();
+  if(error)alert("Ошибка выхода: "+error.message);
+}
+async function showUser(user){
+  currentUser=user;
+  if(!user){
+    authButtons.hidden=false;userAccount.hidden=true;
+    authPanel.hidden=false;loggedInPanel.hidden=true;
+    displayAvatar(null);setStatus("Войди или создай аккаунт NOVAPLAY.");
+    return;
   }
-
-  async function initializeAuth() {
-    try {
-      const { data, error } =
-        await supabaseClient.auth.getSession();
-
-      if (error) throw error;
-
-      await showUser(data.session ? data.session.user : null);
-
-      supabaseClient.auth.onAuthStateChange((_event, session) => {
-        showUser(session ? session.user : null);
-      });
-
-    } catch (error) {
-      setStatus("Ошибка подключения: " + error.message, "error");
-    }
-  }
-
-  function goToDiscover() {
-    document.getElementById("discover").scrollIntoView({
-      behavior: "smooth"
+  let name=user.user_metadata?.display_name||user.user_metadata?.username||user.email?.split("@")[0]||"Игрок";
+  let avatarUrl=null;
+  try{
+    const {data,error}=await supabaseClient.from("players").select("username,display_name,avatar_url").eq("id",user.id).maybeSingle();
+    if(!error&&data){name=data.display_name||data.username||name;avatarUrl=data.avatar_url||null;}
+    else if(error)console.warn("Profile load error:",error);
+  }catch(error){console.warn(error);}
+  authButtons.hidden=true;userAccount.hidden=false;
+  authPanel.hidden=true;loggedInPanel.hidden=false;
+  document.getElementById("playerName").textContent=name;
+  document.getElementById("accountTitle").textContent="Привет, "+name+"!";
+  document.getElementById("accountDescription").textContent="Твой аккаунт NOVAPLAY активен.";
+  document.getElementById("playerEmail").textContent=user.email||"";
+  displayAvatar(avatarUrl);
+  setAvatarStatus(avatarUrl?"Твоя аватарка загружена.":"Аватарка пока не загружена.");
+}
+async function initializeAuth(){
+  try{
+    const {data,error}=await supabaseClient.auth.getSession();
+    if(error)throw error;
+    await showUser(data.session?data.session.user:null);
+    supabaseClient.auth.onAuthStateChange((_event,session)=>{
+      showUser(session?session.user:null);
     });
-  }
-
-  function studioMessage() {
-    alert("NOVAPLAY STUDIO появится в следующих обновлениях!");
-  }
-
-  authForm.addEventListener("submit", handleAuth);
-
-  document.getElementById("avatarInput")
-    .addEventListener("change", uploadAvatar);
-
-  if (window.supabase) {
-    initializeAuth();
-  } else {
-    setStatus(
-      "Не удалось загрузить библиотеку Supabase. Проверь интернет.",
-      "error"
-    );
-  }
+  }catch(error){setStatus("Ошибка подключения: "+error.message,"error");}
+}
+function studioMessage(){
+  alert("NOVAPLAY Studio находится в разработке. Скоро здесь появится редактор 3D-игр!");
+}
+authForm.addEventListener("submit",handleAuth);
+document.getElementById("avatarInput").addEventListener("change",uploadAvatar);
+if(window.supabase)initializeAuth();
+else setStatus("Не удалось загрузить библиотеку Supabase. Проверь интернет.","error");
 </script>
-
 </body>
 </html>
 ```
