@@ -12,7 +12,7 @@ body{margin:0;background:#101323;color:white;font-family:Arial,sans-serif}
 button,input{font:inherit}
 button{cursor:pointer;border:0}
 :root{--bg:#101323;--panel:#191e35;--panel2:#222844;--border:#303957;--purple:#8067ff;--muted:#a9aec9}
-.layout{min-height:100vh}
+[hidden]{display:none!important}
 .sidebar{position:fixed;left:0;top:0;bottom:0;width:245px;background:#171b30;border-right:1px solid var(--border);padding:24px 16px;z-index:10;overflow-y:auto}
 .logo{font-size:25px;font-weight:900;color:#a18cff;padding:4px 10px 28px}
 .logo span{color:white}
@@ -38,6 +38,7 @@ button{cursor:pointer;border:0}
 .account-mini{display:flex;align-items:center;gap:10px;background:#222743;padding:7px 10px;border:1px solid #454d73;border-radius:12px;cursor:pointer}
 .avatar{width:38px;height:38px;border-radius:50%;object-fit:cover;background:#343957;border:2px solid #947fff}
 .account-name{font-weight:bold;color:#c1b2ff;font-size:14px}
+.creator-badge{display:inline-flex;align-items:center;gap:4px;background:#493b19;color:#ffdc75;border:1px solid #9a7830;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:900;letter-spacing:.5px}
 .content{padding:34px 38px 70px;max-width:1500px;margin:auto}
 .welcome{background:radial-gradient(circle at 82% 35%,#4939a5,transparent 37%),linear-gradient(115deg,#211b48,#171b36 60%,#171b30);border:1px solid #40366e;border-radius:22px;padding:42px 44px;margin-bottom:38px;position:relative;overflow:hidden}
 .welcome-tag{color:#b7a7ff;font-size:12px;font-weight:bold;letter-spacing:2px}
@@ -73,16 +74,24 @@ button{cursor:pointer;border:0}
 .auth-card input:focus{border-color:#947fff}
 .auth-switch{color:#b6a5ff;cursor:pointer;text-decoration:underline;background:none;padding:8px 0;margin-top:10px}
 .status{color:#b9b2d8;margin-top:15px;font-size:14px;line-height:1.5}
-.status.error{color:#ff8296}.status.success{color:#75e6a3}
+.status.error{color:#ff8296}
+.status.success{color:#75e6a3}
 .profile-avatar{width:120px;height:120px;border-radius:50%;object-fit:cover;background:#343957;border:3px solid #947fff;display:block;margin:10px 0 18px}
 .avatar-help{color:var(--muted);font-size:13px;line-height:1.5}
 .account-panel{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
 .account-panel .profile-avatar{margin:0}
+.creator-hero{background:radial-gradient(circle at 85% 30%,#66501c,transparent 40%),linear-gradient(120deg,#30264f,#191e35);border:1px solid #77602c;border-radius:19px;padding:30px;margin-bottom:22px}
+.creator-hero h2{color:#ffdc75;margin:0 0 10px}
+.creator-hero p{color:#d2c8a9;line-height:1.6}
+.creator-stat{background:#191e35;border:1px solid #4b4264;border-radius:14px;padding:20px}
+.creator-stat strong{display:block;font-size:23px;margin:10px 0;color:#ffdc75}
+.creator-stat span{font-size:13px;color:var(--muted)}
 .mobile-menu{display:none;background:transparent;color:white;font-size:23px}
 footer{padding:30px;text-align:center;color:#777f9e;border-top:1px solid var(--border);font-size:13px}
-[hidden]{display:none!important}
 @media(max-width:900px){
-.sidebar{width:210px}.main{margin-left:210px}.content{padding:25px 22px}
+.sidebar{width:210px}
+.main{margin-left:210px}
+.content{padding:25px 22px}
 .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:650px){
@@ -114,6 +123,14 @@ footer{padding:30px;text-align:center;color:#777f9e;border-top:1px solid var(--b
   <div class="nav-label">СОЗДАНИЕ</div>
   <button class="nav-btn" data-page="studio"><span class="nav-icon">🛠️</span>NOVAPLAY Studio</button>
 
+  <!-- Меню создателя -->
+  <div id="creatorNav" hidden>
+    <div class="nav-label">АДМИНИСТРИРОВАНИЕ</div>
+    <button class="nav-btn" data-page="creator">
+      <span class="nav-icon">👑</span>Панель создателя
+    </button>
+  </div>
+
   <div class="nav-label">МОЙ АККАУНТ</div>
   <button class="nav-btn" data-page="account"><span class="nav-icon">👤</span>Профиль</button>
 
@@ -138,6 +155,7 @@ footer{padding:30px;text-align:center;color:#777f9e;border-top:1px solid var(--b
     <div id="userAccount" class="account-mini" hidden onclick="showPage('account')">
       <img id="headerAvatar" class="avatar" alt="Аватар" hidden>
       <span class="account-name" id="playerName">Игрок</span>
+      <span class="creator-badge" id="headerCreatorBadge" hidden>👑 CREATOR</span>
     </div>
   </div>
 </header>
@@ -229,6 +247,42 @@ footer{padding:30px;text-align:center;color:#777f9e;border-top:1px solid var(--b
     </div>
   </section>
 
+  <!-- Панель главного создателя -->
+  <section class="page" id="page-creator">
+    <h1 class="page-title">👑 Панель создателя</h1>
+    <p class="page-subtitle">Центр управления платформой NOVAPLAY.</p>
+
+    <div class="creator-hero">
+      <h2>Добро пожаловать, создатель!</h2>
+      <p>Это специальная панель управления NOVAPLAY. Здесь будут инструменты управления платформой, игровым каталогом и пользователями.</p>
+      <span class="creator-badge">👑 MAIN CREATOR</span>
+    </div>
+
+    <div class="quick-grid">
+      <div class="creator-stat">
+        <div class="icon">🎮</div>
+        <strong>Игры</strong>
+        <span>Управление игровым каталогом — скоро</span>
+      </div>
+      <div class="creator-stat">
+        <div class="icon">👥</div>
+        <strong>Игроки</strong>
+        <span>Управление пользователями — скоро</span>
+      </div>
+      <div class="creator-stat">
+        <div class="icon">⚙️</div>
+        <strong>Настройки</strong>
+        <span>Управление платформой — скоро</span>
+      </div>
+    </div>
+
+    <div class="feature-panel" style="margin-top:20px">
+      <h3>🛡️ Статус доступа</h3>
+      <p>Твоя роль в базе данных: <strong style="color:#ffdc75">creator</strong></p>
+      <p class="muted">Пока панель показывает статус и разделы управления. Реальные административные действия будут подключены отдельно и защищены серверными политиками.</p>
+    </div>
+  </section>
+
   <section class="page" id="page-account">
     <h1 class="page-title">Мой аккаунт</h1>
     <p class="page-subtitle">Управляй своим профилем NOVAPLAY.</p>
@@ -253,6 +307,7 @@ footer{padding:30px;text-align:center;color:#777f9e;border-top:1px solid var(--b
         <img id="profileAvatar" class="profile-avatar" alt="Аватар" hidden>
         <div>
           <h2 id="accountTitle">Добро пожаловать!</h2>
+          <span class="creator-badge" id="profileCreatorBadge" hidden>👑 CREATOR</span>
           <p id="accountDescription" class="muted"></p>
           <p id="playerEmail" class="muted"></p>
         </div>
@@ -283,8 +338,13 @@ const authForm=document.getElementById("authForm");
 const authStatus=document.getElementById("authStatus");
 let authMode="login";
 let currentUser=null;
+let currentRole="player";
 
 function showPage(name){
+  if(name==="creator"&&currentRole!=="creator"){
+    showPage("home");
+    return;
+  }
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   const page=document.getElementById("page-"+name);
   if(page)page.classList.add("active");
@@ -292,12 +352,15 @@ function showPage(name){
   document.getElementById("sidebar").classList.remove("open");
   window.scrollTo({top:0,behavior:"smooth"});
 }
+
 document.querySelectorAll(".nav-btn").forEach(btn=>{
   btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
+
 document.getElementById("mobileMenu").addEventListener("click",()=>{
   document.getElementById("sidebar").classList.toggle("open");
 });
+
 document.getElementById("gameSearch").addEventListener("keydown",e=>{
   if(e.key==="Enter")showPage("discover");
 });
@@ -306,26 +369,31 @@ function setStatus(message,type=""){
   authStatus.textContent=message;
   authStatus.className="status "+type;
 }
+
 function setAvatarStatus(message,type=""){
   const el=document.getElementById("avatarStatus");
   el.textContent=message;
   el.className="status "+type;
 }
+
 function setLoading(loading){
   document.getElementById("submitButton").disabled=loading;
   document.getElementById("switchAuth").disabled=loading;
 }
+
 function openAuth(mode){
   if(currentUser){showPage("account");return;}
   authMode=mode;
   updateAuthInterface();
   showPage("account");
 }
+
 function switchAuthMode(){
   authMode=authMode==="register"?"login":"register";
   updateAuthInterface();
   setStatus("");
 }
+
 function updateAuthInterface(){
   const registering=authMode==="register";
   document.getElementById("authTitle").textContent=registering?"Создай свой аккаунт!":"С возвращением!";
@@ -336,6 +404,7 @@ function updateAuthInterface(){
   document.getElementById("submitButton").textContent=registering?"Создать аккаунт":"Войти";
   document.getElementById("switchAuth").textContent=registering?"Уже есть аккаунт? Войти":"Нет аккаунта? Зарегистрироваться";
 }
+
 async function savePlayerProfile(user,username){
   const fallbackName=username||user.user_metadata?.username||user.email?.split("@")[0]||"Игрок";
   const displayName=user.user_metadata?.display_name||fallbackName;
@@ -345,29 +414,44 @@ async function savePlayerProfile(user,username){
   if(error)throw new Error("Профиль не удалось сохранить: "+error.message);
   return displayName;
 }
+
 async function handleAuth(event){
   event.preventDefault();
   const email=document.getElementById("email").value.trim();
   const password=document.getElementById("password").value;
   const username=document.getElementById("username").value.trim();
-  if(authMode==="register"&&username.length<3){setStatus("Никнейм должен содержать минимум 3 символа.","error");return;}
-  if(password.length<6){setStatus("Пароль должен содержать минимум 6 символов.","error");return;}
+
+  if(authMode==="register"&&username.length<3){
+    setStatus("Никнейм должен содержать минимум 3 символа.","error");
+    return;
+  }
+  if(password.length<6){
+    setStatus("Пароль должен содержать минимум 6 символов.","error");
+    return;
+  }
+
   setLoading(true);
   setStatus(authMode==="register"?"Создаём аккаунт...":"Выполняем вход...");
+
   try{
     if(authMode==="register"){
       const {data,error}=await supabaseClient.auth.signUp({
         email,password,
-        options:{emailRedirectTo:window.location.origin,data:{username,display_name:username}}
+        options:{
+          emailRedirectTo:window.location.origin,
+          data:{username,display_name:username}
+        }
       });
       if(error)throw error;
+
       if(data.session&&data.user){
         await savePlayerProfile(data.user,username);
         setStatus("Аккаунт успешно создан!","success");
         authForm.reset();
       }else{
         setStatus("Проверь почту и перейди по ссылке подтверждения. Затем вернись и войди.","success");
-        authMode="login";updateAuthInterface();
+        authMode="login";
+        updateAuthInterface();
       }
     }else{
       const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
@@ -376,86 +460,178 @@ async function handleAuth(event){
       setStatus("Добро пожаловать обратно!","success");
     }
   }catch(error){
-    console.error(error);setStatus("Ошибка: "+error.message,"error");
-  }finally{setLoading(false);}
+    console.error(error);
+    setStatus("Ошибка: "+error.message,"error");
+  }finally{
+    setLoading(false);
+  }
 }
+
 async function uploadAvatar(event){
   const file=event.target.files?.[0];
   if(!file)return;
-  if(!currentUser){setAvatarStatus("Сначала войди в аккаунт.","error");return;}
+
+  if(!currentUser){
+    setAvatarStatus("Сначала войди в аккаунт.","error");
+    return;
+  }
+
   const allowed=["image/jpeg","image/png","image/webp","image/gif"];
-  if(!allowed.includes(file.type)){setAvatarStatus("Выбери JPG, PNG, WebP или GIF.","error");event.target.value="";return;}
-  if(file.size>5*1024*1024){setAvatarStatus("Максимальный размер — 5 МБ.","error");event.target.value="";return;}
+  if(!allowed.includes(file.type)){
+    setAvatarStatus("Выбери JPG, PNG, WebP или GIF.","error");
+    event.target.value="";
+    return;
+  }
+  if(file.size>5*1024*1024){
+    setAvatarStatus("Максимальный размер — 5 МБ.","error");
+    event.target.value="";
+    return;
+  }
+
   const button=document.getElementById("chooseAvatarButton");
-  button.disabled=true;setAvatarStatus("Загружаем аватарку...");
+  button.disabled=true;
+  setAvatarStatus("Загружаем аватарку...");
+
   try{
     const extension=file.type==="image/jpeg"?"jpg":file.type.split("/")[1];
     const filePath=currentUser.id+"/"+Date.now()+"."+extension;
+
     const {error:uploadError}=await supabaseClient.storage.from("avatars").upload(filePath,file,{
       cacheControl:"3600",upsert:false,contentType:file.type
     });
     if(uploadError)throw uploadError;
+
     const {data:publicData}=supabaseClient.storage.from("avatars").getPublicUrl(filePath);
     const avatarUrl=publicData.publicUrl;
+
     const {error:profileError}=await supabaseClient.from("players").update({avatar_url:avatarUrl}).eq("id",currentUser.id);
     if(profileError)throw profileError;
+
     displayAvatar(avatarUrl);
     setAvatarStatus("Аватарка успешно загружена! 🎉","success");
   }catch(error){
-    console.error(error);setAvatarStatus("Ошибка загрузки: "+error.message,"error");
-  }finally{button.disabled=false;event.target.value="";}
+    console.error(error);
+    setAvatarStatus("Ошибка загрузки: "+error.message,"error");
+  }finally{
+    button.disabled=false;
+    event.target.value="";
+  }
 }
+
 function displayAvatar(url){
   const profile=document.getElementById("profileAvatar");
   const header=document.getElementById("headerAvatar");
-  if(!url){profile.hidden=true;header.hidden=true;return;}
-  profile.src=url;header.src=url;profile.hidden=false;header.hidden=false;
+  if(!url){
+    profile.hidden=true;
+    header.hidden=true;
+    return;
+  }
+  profile.src=url;
+  header.src=url;
+  profile.hidden=false;
+  header.hidden=false;
 }
+
 async function logout(){
   const {error}=await supabaseClient.auth.signOut();
   if(error)alert("Ошибка выхода: "+error.message);
 }
+
 async function showUser(user){
   currentUser=user;
+  currentRole="player";
+
+  const creatorNav=document.getElementById("creatorNav");
+  const headerBadge=document.getElementById("headerCreatorBadge");
+  const profileBadge=document.getElementById("profileCreatorBadge");
+
+  creatorNav.hidden=true;
+  headerBadge.hidden=true;
+  profileBadge.hidden=true;
+
   if(!user){
-    authButtons.hidden=false;userAccount.hidden=true;
-    authPanel.hidden=false;loggedInPanel.hidden=true;
-    displayAvatar(null);setStatus("Войди или создай аккаунт NOVAPLAY.");
+    authButtons.hidden=false;
+    userAccount.hidden=true;
+    authPanel.hidden=false;
+    loggedInPanel.hidden=true;
+    displayAvatar(null);
+    setStatus("Войди или создай аккаунт NOVAPLAY.");
     return;
   }
-  let name=user.user_metadata?.display_name||user.user_metadata?.username||user.email?.split("@")[0]||"Игрок";
+
+  let name=user.user_metadata?.display_name||
+    user.user_metadata?.username||
+    user.email?.split("@")[0]||
+    "Игрок";
+
   let avatarUrl=null;
+
   try{
-    const {data,error}=await supabaseClient.from("players").select("username,display_name,avatar_url").eq("id",user.id).maybeSingle();
-    if(!error&&data){name=data.display_name||data.username||name;avatarUrl=data.avatar_url||null;}
-    else if(error)console.warn("Profile load error:",error);
-  }catch(error){console.warn(error);}
-  authButtons.hidden=true;userAccount.hidden=false;
-  authPanel.hidden=true;loggedInPanel.hidden=false;
+    const {data,error}=await supabaseClient
+      .from("players")
+      .select("username,display_name,avatar_url,role")
+      .eq("id",user.id)
+      .maybeSingle();
+
+    if(error)throw error;
+
+    if(data){
+      name=data.display_name||data.username||name;
+      avatarUrl=data.avatar_url||null;
+      currentRole=data.role||"player";
+    }
+  }catch(error){
+    console.warn("Profile load error:",error);
+  }
+
+  const isCreator=currentRole==="creator";
+
+  creatorNav.hidden=!isCreator;
+  headerBadge.hidden=!isCreator;
+  profileBadge.hidden=!isCreator;
+
+  authButtons.hidden=true;
+  userAccount.hidden=false;
+  authPanel.hidden=true;
+  loggedInPanel.hidden=false;
+
   document.getElementById("playerName").textContent=name;
   document.getElementById("accountTitle").textContent="Привет, "+name+"!";
-  document.getElementById("accountDescription").textContent="Твой аккаунт NOVAPLAY активен.";
+  document.getElementById("accountDescription").textContent=
+    isCreator?"Главный создатель NOVAPLAY.":"Твой аккаунт NOVAPLAY активен.";
   document.getElementById("playerEmail").textContent=user.email||"";
+
   displayAvatar(avatarUrl);
   setAvatarStatus(avatarUrl?"Твоя аватарка загружена.":"Аватарка пока не загружена.");
 }
+
 async function initializeAuth(){
   try{
     const {data,error}=await supabaseClient.auth.getSession();
     if(error)throw error;
+
     await showUser(data.session?data.session.user:null);
+
     supabaseClient.auth.onAuthStateChange((_event,session)=>{
       showUser(session?session.user:null);
     });
-  }catch(error){setStatus("Ошибка подключения: "+error.message,"error");}
+  }catch(error){
+    setStatus("Ошибка подключения: "+error.message,"error");
+  }
 }
+
 function studioMessage(){
   alert("NOVAPLAY Studio находится в разработке. Скоро здесь появится редактор 3D-игр!");
 }
+
 authForm.addEventListener("submit",handleAuth);
 document.getElementById("avatarInput").addEventListener("change",uploadAvatar);
-if(window.supabase)initializeAuth();
-else setStatus("Не удалось загрузить библиотеку Supabase. Проверь интернет.","error");
+
+if(window.supabase){
+  initializeAuth();
+}else{
+  setStatus("Не удалось загрузить библиотеку Supabase. Проверь интернет.","error");
+}
 </script>
 </body>
 </html>
