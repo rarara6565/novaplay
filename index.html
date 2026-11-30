@@ -1,0 +1,132 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVAPLAY — Твоя игровая вселенная</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: white;
+      background: #101323;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 7%;
+      background: #171b30;
+      border-bottom: 1px solid #303653;
+    }
+    .logo { font-size: 27px; font-weight: 900; color: #8d78ff; }
+    nav a {
+      color: white;
+      text-decoration: none;
+      margin-left: 22px;
+    }
+    .hero {
+      min-height: 570px;
+      padding: 110px 8%;
+      background: radial-gradient(circle at 75% 40%, #4939a5, transparent 40%),
+                  linear-gradient(120deg, #171b36, #101323);
+    }
+    h1 { font-size: clamp(42px, 7vw, 76px); margin: 0 0 20px; }
+    h1 span { color: #9c86ff; }
+    .hero p { color: #c4c7dc; font-size: 19px; max-width: 550px; line-height: 1.6; }
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 16px 27px;
+      margin: 12px 10px 0 0;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+      background: #7358f5;
+    }
+    button.secondary { background: #303653; }
+    section { padding: 55px 8%; }
+    h2 { font-size: 32px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #1b2038;
+      border: 1px solid #303653;
+      border-radius: 17px;
+      padding: 25px;
+    }
+    .card .emoji { font-size: 42px; }
+    footer {
+      text-align: center;
+      padding: 30px;
+      color: #858ba8;
+      background: #171b30;
+    }
+    @media(max-width:600px) {
+      header { padding: 18px; }
+      nav a { margin-left: 9px; font-size: 13px; }
+      .hero { padding: 90px 7%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">✦ NOVAPLAY</div>
+    <nav>
+      <a href="#discover">Игры</a>
+      <a href="#studio">Studio</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <h1>ТВОЯ ИГРА.<br><span>ТВОЯ ВСЕЛЕННАЯ.</span></h1>
+      <p>
+        Открывай удивительные миры, играй с друзьями
+        и создавай собственные игры вместе с NOVAPLAY!
+      </p>
+      <button onclick="alert('NOVAPLAY скоро откроется!')">Начать играть</button>
+      <button class="secondary" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Создать игру</button>
+    </div>
+
+    <section id="discover">
+      <h2>Открывай новые миры</h2>
+      <div class="cards">
+        <div class="card">
+          <div class="emoji">🎮</div>
+          <h3>NOVAPLAY DISCOVER</h3>
+          <p>Находи интересные игры и приключения.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">👥</div>
+          <h3>NOVAPLAY FRIENDS</h3>
+          <p>Играй вместе с друзьями.</p>
+        </div>
+        <div class="card">
+          <div class="emoji">🏆</div>
+          <h3>NOVACOINS</h3>
+          <p>Зарабатывай награды и участвуй в событиях.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="studio">
+      <h2>Твори собственные игры</h2>
+      <div class="card">
+        <div class="emoji">🛠️</div>
+        <h3>NOVAPLAY STUDIO</h3>
+        <p>Создавай свои игровые миры. Твоя фантазия — твои правила!</p>
+        <button onclick="alert('NOVAPLAY STUDIO появится в следующих обновлениях!')">Скоро</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>© 2026 NOVAPLAY. Твоя игровая вселенная.</footer>
+</body>
+</html>
