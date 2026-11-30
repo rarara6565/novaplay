@@ -128,5 +128,16 @@
   </main>
 
   <footer>© 2026 NOVAPLAY. Твоя игровая вселенная.</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://vzrnvzcvxduuxvsmnbql.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_RHiSFSn4FuePhMb89aVAsQ_QCXuN8fp"
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+</script>
 </body>
 </html>
