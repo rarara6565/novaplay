@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -10,7 +10,7 @@
 *{box-sizing:border-box}
 :root{--bg:#0b0915;--panel:#151124;--panel2:#201832;--purple:#8755ff;--light:#b18aff;--text:#fff;--muted:#a49bbd;--border:#302746}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
-button,input{font:inherit}
+button,input,textarea{font:inherit}
 button{cursor:pointer}
 .layout{display:flex;min-height:100vh}
 .sidebar{width:245px;background:#100d1c;border-right:1px solid var(--border);position:fixed;inset:0 auto 0 0;padding:24px 16px;display:flex;flex-direction:column;z-index:5}
@@ -58,6 +58,7 @@ button{cursor:pointer}
 .profile-avatar{width:105px;height:105px;border-radius:50%;object-fit:cover;background:#352052}
 .field{display:block;width:100%;background:#0e0b19;border:1px solid var(--border);color:white;padding:13px;border-radius:10px;margin:8px 0 15px;outline:none}
 .field:focus{border-color:var(--purple)}
+textarea.field{resize:vertical;min-height:100px}
 label{font-size:13px;color:#c5bbd9}
 .auth-box{max-width:440px;margin:35px auto}
 .status{font-size:13px;color:var(--muted);margin-top:12px;min-height:20px;line-height:1.5}
@@ -127,6 +128,7 @@ footer{padding:28px;color:#746b87;text-align:center;font-size:12px}
    </div>
   </div>
  </div>
+
  <div class="panel" id="editProfile" style="display:none">
   <h3>Настройки профиля</h3>
   <label>Отображаемое имя</label>
@@ -135,6 +137,32 @@ footer{padding:28px;color:#746b87;text-align:center;font-size:12px}
   <input id="avatarFile" class="field" type="file" accept="image/png,image/jpeg,image/webp">
   <button class="primary" onclick="saveProfile()">Сохранить профиль</button>
   <div id="profileStatus" class="status"></div>
+ </div>
+
+ <div class="panel" id="createGamePanel" style="display:none">
+  <h2>🎮 Создать игру</h2>
+  <p class="muted">Поделись своим проектом с сообществом NOVAPLAY. После публикации он появится в общем каталоге.</p>
+
+  <label>Название игры</label>
+  <input id="gameTitle" class="field" maxlength="60" placeholder="Например, Мой первый мир">
+
+  <label>Описание игры</label>
+  <textarea id="gameDescription" class="field" maxlength="500" placeholder="Расскажи игрокам о своей игре..."></textarea>
+
+  <label>Ссылка на игру (HTTPS)</label>
+  <input id="gameUrl" class="field" type="url" placeholder="https://example.com/my-game">
+
+  <label>Обложка игры</label>
+  <input id="gameCover" class="field" type="file" accept="image/png,image/jpeg,image/webp">
+
+  <button id="publishButton" class="primary" onclick="publishGame()">Опубликовать игру</button>
+  <div id="publishStatus" class="status"></div>
+ </div>
+
+ <div class="panel">
+  <h2>Мои игры</h2>
+  <p class="muted">Игры, которые ты опубликовал на NOVAPLAY.</p>
+  <div id="myGames" class="games-grid"></div>
  </div>
 </section>
 
@@ -191,6 +219,7 @@ function showPage(name){
  document.getElementById("page-"+name)?.classList.add("active");
  document.querySelectorAll(".nav[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===name));
  if(name==="games"||name==="home")renderGames();
+ if(name==="profile")renderMyGames();
 }
 document.querySelectorAll(".nav[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 
@@ -254,6 +283,7 @@ function updateAccountUI(){
  document.getElementById("signedPanel").style.display=logged?"block":"none";
  document.getElementById("signedEmail").textContent=currentUser?.email||"";
  document.getElementById("editProfile").style.display=logged?"block":"none";
+ document.getElementById("createGamePanel").style.display=logged?"block":"none";
  document.getElementById("displayName").value=currentProfile?.display_name||"";
 }
 
@@ -287,43 +317,177 @@ async function saveProfile(){
  status.textContent="Профиль сохранён!";
 }
 
+async function publishGame(){
+ if(!currentUser){toast("Сначала войди в аккаунт");return;}
+
+ const title=document.getElementById("gameTitle").value.trim();
+ const description=document.getElementById("gameDescription").value.trim();
+ const gameUrl=document.getElementById("gameUrl").value.trim();
+ const coverFile=document.getElementById("gameCover").files[0];
+ const status=document.getElementById("publishStatus");
+ const button=document.getElementById("publishButton");
+
+ if(title.length<2){status.textContent="Название должно содержать хотя бы 2 символа.";return;}
+ if(!gameUrl){status.textContent="Добавь ссылку на игру.";return;}
+
+ let parsedUrl;
+ try{parsedUrl=new URL(gameUrl);}
+ catch{status.textContent="Проверь правильность ссылки на игру.";return;}
+
+ if(parsedUrl.protocol!=="https:"){
+  status.textContent="Ссылка на игру должна начинаться с https://";
+  return;
+ }
+
+ if(coverFile){
+  if(coverFile.size>5*1024*1024){status.textContent="Обложка должна быть не больше 5 МБ.";return;}
+  if(!["image/png","image/jpeg","image/webp"].includes(coverFile.type)){
+   status.textContent="Обложка должна быть в формате PNG, JPG или WebP.";
+   return;
+  }
+ }
+
+ button.disabled=true;
+ button.textContent="Публикуем...";
+ status.textContent="Подготавливаем игру...";
+
+ let thumbnail_url=null;
+
+ if(coverFile){
+  const ext=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";
+  const path=currentUser.id+"/"+Date.now()+"."+ext;
+  const {error:uploadError}=await db.storage.from("game-covers").upload(path,coverFile,{
+   upsert:false,
+   contentType:coverFile.type
+  });
+
+  if(uploadError){
+   status.textContent="Ошибка загрузки обложки: "+uploadError.message;
+   button.disabled=false;
+   button.textContent="Опубликовать игру";
+   return;
+  }
+
+  const {data}=db.storage.from("game-covers").getPublicUrl(path);
+  thumbnail_url=data.publicUrl;
+ }
+
+ status.textContent="Сохраняем игру в каталоге...";
+
+ const {data,error}=await db.from("games").insert({
+  title,
+  description:description||null,
+  game_url:gameUrl,
+  thumbnail_url,
+  creator_id:currentUser.id,
+  published:true
+ }).select().single();
+
+ button.disabled=false;
+ button.textContent="Опубликовать игру";
+
+ if(error){
+  console.error("Publish game error:",error);
+  status.textContent="Ошибка публикации: "+error.message;
+  return;
+ }
+
+ document.getElementById("gameTitle").value="";
+ document.getElementById("gameDescription").value="";
+ document.getElementById("gameUrl").value="";
+ document.getElementById("gameCover").value="";
+ status.textContent="🎉 Игра успешно опубликована!";
+ toast("Игра добавлена в NOVAPLAY!");
+
+ await loadGames();
+ renderMyGames();
+}
+
 async function loadGames(){
  const {data,error}=await db.from("games")
-  .select("id,title,description,thumbnail_url,game_url,creator_id")
+  .select("id,title,description,thumbnail_url,game_url,creator_id,created_at")
   .eq("published",true)
   .order("created_at",{ascending:false});
+
  if(error){
   console.error("Games error:",error);
   games=[];
   toast("Не удалось загрузить каталог игр");
- }else games=data||[];
+ }else{
+  games=data||[];
+
+  const creatorIds=[...new Set(games.map(g=>g.creator_id).filter(Boolean))];
+
+  if(creatorIds.length){
+   const {data:authors,error:authorError}=await db.from("players")
+    .select("id,username,display_name")
+    .in("id",creatorIds);
+
+   if(!authorError){
+    const authorMap={};
+    (authors||[]).forEach(a=>{
+     authorMap[a.id]=a.display_name||a.username||"Игрок NOVAPLAY";
+    });
+    games=games.map(g=>({...g,author_name:authorMap[g.creator_id]||"Игрок NOVAPLAY"}));
+   }
+  }
+ }
+
  renderGames();
+ renderMyGames();
 }
 
 function gameCard(game){
  const title=escapeHTML(game.title);
  const description=escapeHTML(game.description||"Игра сообщества NOVAPLAY");
+ const author=escapeHTML(game.author_name||"Игрок NOVAPLAY");
  const cover=game.thumbnail_url
   ?'<img src="'+escapeHTML(game.thumbnail_url)+'" alt="Обложка игры">'
   :"🎮";
+
  return `<article class="game-card">
   <div class="cover">${cover}</div>
   <div class="game-info">
    <h3>${title}</h3>
    <p>${description}</p>
-   <div class="game-author">Игра сообщества NOVAPLAY</div>
-   <button class="primary" onclick="launchGame('${game.id}')">▶ Играть</button>
+   <div class="game-author">Автор: ${author}</div>
+   <button class="primary" onclick="launchGame('${escapeHTML(game.id)}')">▶ Играть</button>
   </div>
  </article>`;
 }
 
 function renderGames(){
- const query=(document.getElementById("search").value||"").toLowerCase().trim();
+ const search=document.getElementById("search");
+ const query=(search?.value||"").toLowerCase().trim();
  const filtered=games.filter(g=>(g.title||"").toLowerCase().includes(query));
+
  const empty='<div class="empty"><div class="symbol">🎮</div><b>Пока здесь нет игр</b><p>Когда разработчики опубликуют свои игры, они появятся здесь.</p></div>';
- document.getElementById("homeGames").innerHTML=filtered.length?filtered.slice(0,4).map(gameCard).join(""):empty;
- document.getElementById("allGames").innerHTML=filtered.length?filtered.map(gameCard).join(""):empty;
+
+ document.getElementById("homeGames").innerHTML=filtered.length
+  ?filtered.slice(0,4).map(gameCard).join("")
+  :empty;
+
+ document.getElementById("allGames").innerHTML=filtered.length
+  ?filtered.map(gameCard).join("")
+  :empty;
+
  document.getElementById("gameCount").textContent=filtered.length+" игр";
+}
+
+function renderMyGames(){
+ const container=document.getElementById("myGames");
+ if(!container)return;
+
+ if(!currentUser){
+  container.innerHTML='<div class="empty"><div class="symbol">🔒</div><b>Войди в аккаунт</b><p>Твои опубликованные игры будут отображаться здесь.</p></div>';
+  return;
+ }
+
+ const mine=games.filter(g=>g.creator_id===currentUser.id);
+
+ container.innerHTML=mine.length
+  ?mine.map(gameCard).join("")
+  :'<div class="empty"><div class="symbol">🎮</div><b>Ты ещё не опубликовал игры</b><p>Создай свою первую игру с помощью формы выше.</p></div>';
 }
 
 function launchGame(id){
@@ -337,6 +501,7 @@ function launchGame(id){
 async function init(){
  const {data:{session}}=await db.auth.getSession();
  currentUser=session?.user||null;
+
  await loadProfile();
  await loadGames();
 
@@ -352,3 +517,4 @@ init();
 </script>
 </body>
 </html>
+```
