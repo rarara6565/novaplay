@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NOVAPLAY — Игровая вселенная</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#0b0915;--panel:#151124;--panel2:#201832;--purple:#8755ff;--light:#b18aff;--text:#fff;--muted:#a49bbd;--border:#302746}
@@ -317,91 +318,206 @@ async function saveProfile(){
  status.textContent="Профиль сохранён!";
 }
 
-async function publishGame(){
- if(!currentUser){toast("Сначала войди в аккаунт");return;}
-
- const title=document.getElementById("gameTitle").value.trim();
- const description=document.getElementById("gameDescription").value.trim();
- const gameUrl=document.getElementById("gameUrl").value.trim();
- const coverFile=document.getElementById("gameCover").files[0];
- const status=document.getElementById("publishStatus");
- const button=document.getElementById("publishButton");
-
- if(title.length<2){status.textContent="Название должно содержать хотя бы 2 символа.";return;}
- if(!gameUrl){status.textContent="Добавь ссылку на игру.";return;}
-
- let parsedUrl;
- try{parsedUrl=new URL(gameUrl);}
- catch{status.textContent="Проверь правильность ссылки на игру.";return;}
-
- if(parsedUrl.protocol!=="https:"){
-  status.textContent="Ссылка на игру должна начинаться с https://";
-  return;
- }
-
- if(coverFile){
-  if(coverFile.size>5*1024*1024){status.textContent="Обложка должна быть не больше 5 МБ.";return;}
-  if(!["image/png","image/jpeg","image/webp"].includes(coverFile.type)){
-   status.textContent="Обложка должна быть в формате PNG, JPG или WebP.";
-   return;
-  }
- }
-
- button.disabled=true;
- button.textContent="Публикуем...";
- status.textContent="Подготавливаем игру...";
-
- let thumbnail_url=null;
-
- if(coverFile){
-  const ext=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";
-  const path=currentUser.id+"/"+Date.now()+"."+ext;
-  const {error:uploadError}=await db.storage.from("game-covers").upload(path,coverFile,{
-   upsert:false,
-   contentType:coverFile.type
-  });
-
-  if(uploadError){
-   status.textContent="Ошибка загрузки обложки: "+uploadError.message;
-   button.disabled=false;
-   button.textContent="Опубликовать игру";
-   return;
-  }
-
-  const {data}=db.storage.from("game-covers").getPublicUrl(path);
-  thumbnail_url=data.publicUrl;
- }
-
- status.textContent="Сохраняем игру в каталоге...";
-
- const {data,error}=await db.from("games").insert({
-  title,
-  description:description||null,
-  game_url:gameUrl,
-  thumbnail_url,
-  creator_id:currentUser.id,
-  published:true
- }).select().single();
-
- button.disabled=false;
- button.textContent="Опубликовать игру";
-
- if(error){
-  console.error("Publish game error:",error);
-  status.textContent="Ошибка публикации: "+error.message;
-  return;
- }
-
- document.getElementById("gameTitle").value="";
- document.getElementById("gameDescription").value="";
- document.getElementById("gameUrl").value="";
- document.getElementById("gameCover").value="";
- status.textContent="🎉 Игра успешно опубликована!";
- toast("Игра добавлена в NOVAPLAY!");
-
- await loadGames();
- renderMyGames();
+function getFileContentType(path){
+  const ext=(path.split(".").pop()||"").toLowerCase();
+  const types={
+    html:"text/html; charset=utf-8",htm:"text/html; charset=utf-8",
+    js:"text/javascript; charset=utf-8",mjs:"text/javascript; charset=utf-8",
+    css:"text/css; charset=utf-8",json:"application/json",
+    png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",webp:"image/webp",
+    gif:"image/gif",svg:"image/svg+xml",ico:"image/x-icon",
+    mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",mp4:"video/mp4",
+    webm:"video/webm",glb:"model/gltf-binary",gltf:"model/gltf+json",
+    bin:"application/octet-stream",wasm:"application/wasm",
+    txt:"text/plain; charset=utf-8",xml:"application/xml"
+  };
+  return types[ext]||"application/octet-stream";
 }
+
+function cleanProjectPath(path){
+  return String(path||"").replace(/\\/g,"/")
+    .split("/")
+    .filter(part=>part&&part!=="."&&part!=="..")
+    .join("/");
+}
+
+async function prepareGameFiles(){
+  const zipFile=document.getElementById("gameZip").files[0];
+  const selectedFiles=[...document.getElementById("gameFiles").files];
+
+  if(zipFile&&selectedFiles.length){
+    throw new Error("Выбери ZIP-архив или папку с файлами, но не оба варианта сразу.");
+  }
+  if(!zipFile&&!selectedFiles.length){
+    throw new Error("Добавь ZIP-архив или выбери папку с файлами игры.");
+  }
+
+  const MAX_TOTAL=100*1024*1024;
+  const MAX_FILES=1000;
+  let files=[];
+
+  if(zipFile){
+    if(!zipFile.name.toLowerCase().endsWith(".zip")){
+      throw new Error("Для архива используется формат ZIP.");
+    }
+    if(zipFile.size>50*1024*1024){
+      throw new Error("ZIP-архив должен быть не больше 50 МБ.");
+    }
+    if(typeof JSZip==="undefined") throw new Error("Не удалось загрузить модуль чтения ZIP. Обнови страницу.");
+    const zip=await JSZip.loadAsync(zipFile);
+    const entries=Object.values(zip.files).filter(item=>!item.dir);
+    if(!entries.length) throw new Error("В архиве нет файлов.");
+    if(entries.length>MAX_FILES) throw new Error("В проекте слишком много файлов (максимум 1000).");
+
+    let total=0;
+    for(const entry of entries){
+      total+=entry._data?.uncompressedSize||0;
+      if(total>MAX_TOTAL) throw new Error("Распакованный проект превышает 100 МБ.");
+    }
+
+    for(const entry of entries){
+      const path=cleanProjectPath(entry.name);
+      if(!path) continue;
+      const blob=await entry.async("blob");
+      if(blob.size>50*1024*1024) throw new Error("Файл "+path+" превышает лимит 50 МБ.");
+      files.push({path,blob});
+    }
+  }else{
+    if(selectedFiles.length>MAX_FILES) throw new Error("В проекте слишком много файлов (максимум 1000).");
+    let total=0;
+    for(const file of selectedFiles){
+      total+=file.size;
+      if(file.size>50*1024*1024) throw new Error("Файл "+file.name+" превышает лимит 50 МБ.");
+      if(total>MAX_TOTAL) throw new Error("Размер проекта не должен превышать 100 МБ.");
+      const path=cleanProjectPath(file.webkitRelativePath||file.name);
+      if(path) files.push({path,blob:file});
+    }
+  }
+
+  if(!files.length) throw new Error("Не удалось прочитать файлы проекта.");
+  const entry=files.find(file=>file.path.toLowerCase()==="index.html")
+    ||files.find(file=>file.path.toLowerCase().endsWith("/index.html"));
+  if(!entry) throw new Error("В проекте не найден index.html. Добавь главный HTML-файл игры.");
+
+  return {files,entryPath:entry.path};
+}
+
+async function publishGame(){
+  if(!currentUser){toast("Сначала войди в аккаунт");return;}
+
+  const title=document.getElementById("gameTitle").value.trim();
+  const description=document.getElementById("gameDescription").value.trim();
+  const coverFile=document.getElementById("gameCover").files[0];
+  const status=document.getElementById("publishStatus");
+  const button=document.getElementById("publishButton");
+
+  if(title.length<2){status.textContent="Название должно содержать хотя бы 2 символа.";return;}
+
+  if(coverFile){
+    if(coverFile.size>5*1024*1024){status.textContent="Обложка должна быть не больше 5 МБ.";return;}
+    if(!["image/png","image/jpeg","image/webp"].includes(coverFile.type)){
+      status.textContent="Обложка должна быть в формате PNG, JPG или WebP.";
+      return;
+    }
+  }
+
+  button.disabled=true;
+  button.textContent="Подготавливаем...";
+  let uploadedPaths=[];
+
+  try{
+    status.textContent="Проверяем файлы игры...";
+    const project=await prepareGameFiles();
+    const gameId=(crypto.randomUUID?crypto.randomUUID():
+      "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+        const r=Math.random()*16|0;
+        return (c==="x"?r:(r&3|8)).toString(16);
+      }));
+
+    let thumbnail_url=null;
+    if(coverFile){
+      status.textContent="Загружаем обложку...";
+      const ext=coverFile.type==="image/png"?"png":coverFile.type==="image/webp"?"webp":"jpg";
+      const coverPath=currentUser.id+"/"+gameId+"."+ext;
+      const {error:coverError}=await db.storage.from("game-covers").upload(coverPath,coverFile,{
+        upsert:false,contentType:coverFile.type
+      });
+      if(coverError) throw new Error("Ошибка загрузки обложки: "+coverError.message);
+      const {data:coverData}=db.storage.from("game-covers").getPublicUrl(coverPath);
+      thumbnail_url=coverData.publicUrl;
+    }
+
+    const basePath=currentUser.id+"/"+gameId+"/";
+    let entryUrl=null;
+
+    for(let i=0;i<project.files.length;i++){
+      const item=project.files[i];
+      const storagePath=basePath+item.path;
+      status.textContent="Загружаем файлы игры: "+(i+1)+" из "+project.files.length;
+      const {error:uploadError}=await db.storage.from("game-builds").upload(
+        storagePath,item.blob,{
+          upsert:false,
+          contentType:getFileContentType(item.path),
+          cacheControl:"3600"
+        }
+      );
+      if(uploadError) throw new Error("Не удалось загрузить "+item.path+": "+uploadError.message);
+      uploadedPaths.push(storagePath);
+
+      if(item.path===project.entryPath){
+        const {data:urlData}=db.storage.from("game-builds").getPublicUrl(storagePath);
+        entryUrl=urlData.publicUrl;
+      }
+    }
+
+    if(!entryUrl) throw new Error("Главный файл index.html не удалось сохранить.");
+
+    status.textContent="Добавляем игру в каталог NOVAPLAY...";
+    const {error:insertError}=await db.from("games").insert({
+      id:gameId,
+      title,
+      description:description||null,
+      game_url:entryUrl,
+      thumbnail_url,
+      creator_id:currentUser.id,
+      published:true
+    });
+
+    if(insertError) throw new Error("Ошибка публикации: "+insertError.message);
+
+    document.getElementById("gameTitle").value="";
+    document.getElementById("gameDescription").value="";
+    document.getElementById("gameZip").value="";
+    document.getElementById("gameFiles").value="";
+    document.getElementById("gameCover").value="";
+    document.getElementById("gameFilesStatus").textContent="";
+    status.textContent="🎉 Игра успешно опубликована!";
+    toast("Игра добавлена в NOVAPLAY!");
+
+    await loadGames();
+    renderMyGames();
+  }catch(error){
+    console.error("Publish game error:",error);
+    status.textContent=error.message||"Неизвестная ошибка публикации.";
+  }finally{
+    button.disabled=false;
+    button.textContent="Опубликовать игру";
+  }
+}
+
+document.getElementById("gameZip").addEventListener("change",()=>{
+  if(document.getElementById("gameZip").files.length){
+    document.getElementById("gameFiles").value="";
+    document.getElementById("gameFilesStatus").textContent="Выбран ZIP-архив.";
+  }
+});
+document.getElementById("gameFiles").addEventListener("change",()=>{
+  const files=[...document.getElementById("gameFiles").files];
+  if(files.length){
+    document.getElementById("gameZip").value="";
+    document.getElementById("gameFilesStatus").textContent="Выбрано файлов: "+files.length;
+  }
+});
 
 async function loadGames(){
  const {data,error}=await db.from("games")
