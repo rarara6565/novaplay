@@ -229,15 +229,37 @@ function escapeHTML(value){
 }
 
 async function signIn(){
- const email=document.getElementById("email").value.trim();
- const password=document.getElementById("password").value;
- const status=document.getElementById("authStatus");
- if(!email||!password){status.textContent="Заполни email и пароль.";return;}
- status.textContent="Выполняется вход...";
- const {error}=await db.auth.signInWithPassword({email,password});
- status.textContent=error?"Ошибка: "+error.message:"Вход выполнен!";
-}
+async function signIn(){
+  const email=document.getElementById("email").value.trim();
+  const password=document.getElementById("password").value;
+  const status=document.getElementById("authStatus");
 
+  if(!email||!password){
+    status.textContent="Заполни email и пароль.";
+    return;
+  }
+
+  status.textContent="Выполняется вход...";
+
+  const {data,error}=await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    status.textContent="Ошибка: "+error.message;
+    return;
+  }
+
+  currentUser=data.user;
+
+  await loadProfile();
+  await loadGames();
+
+  showPage("profile");
+  status.textContent="Вход выполнен!";
+  toast("Добро пожаловать в NOVAPLAY!");
+}
 async function signUp(){
  const email=document.getElementById("email").value.trim();
  const password=document.getElementById("password").value;
